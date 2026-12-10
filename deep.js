@@ -77,7 +77,7 @@
       ${ex.intro ? `<div class="dp-say">${para(ex.intro)}</div>` : ""}
       <div class="dp-lines" aria-label="Code with line-by-line notes">${rows}</div>
       <div class="dp-exacts"><button data-copy="${esc(src)}">Copy code</button>${ex.run ? `<button class="primary" data-exrun="${esc(ex.run === true ? src : ex.run)}">▶ Run it here</button>` : ""}</div><div class="dp-exres"></div>
-      ${ex.out != null ? `<div class="dp-outl">Output</div><pre class="dp-out"><code>${esc(ex.out)}</code></pre>` : ""}
+      ${ex.out != null ? `<div class="dp-outl">${ex.outLabel || "Output"}</div><pre class="dp-out"><code>${esc(ex.out)}</code></pre>` : ""}
       ${ex.after ? `<div class="dp-say">${para(ex.after)}</div>` : ""}</div>`;
   }
   const examplesHtml = d => !d.examples ? "" : section("examples", "🔍", "Worked examples, explained line by line",
@@ -100,7 +100,7 @@
       `<p class="dp-lead">The program is almost finished. Type the missing word(s) in each box, then press Check.</p>` +
       d.guided.map((g, k) => {
         let i = 0;
-        const code = esc(g.code).replace(/\[\[([^\]]+)\]\]/g, (_, a) => `<input class="gb" data-gi="${k}" data-bi="${i++}" data-ans="${esc(a)}" size="${Math.max(4, a.length + 1)}" aria-label="Blank ${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`);
+        const code = esc(g.code).replace(/\[\[(.+?)\]\](?!\])/g, (_, a) => `<input class="gb" data-gi="${k}" data-bi="${i++}" data-ans="${esc(a)}" size="${Math.max(4, a.length + 1)}" aria-label="Blank ${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`);
         return `<div class="dp-g" data-g="${k}"><div class="dp-gp"><b>${k + 1}.</b> ${inl(g.prompt)}</div><pre class="dp-code dp-gcode"><code>${code}</code></pre>
           <div class="acts"><button class="primary" data-gcheck="${k}">✓ Check</button><button data-gshow="${k}">Show answer</button></div><div class="dp-gres" aria-live="polite"></div>
           <div class="dp-gexp" hidden>${para(g.explain)}</div></div>`;
@@ -116,7 +116,7 @@
         const solved = (store.solved || {})[key];
         return `<div class="dp-task" data-t="${k}"><div class="dp-th"><b>Task ${k + 1}</b><span class="badge lvl${k}">${LEVEL[Math.min(k, 3)]}</span>${solved ? `<span class="badge ok">✓ Solved</span>` : ""}</div>
           <div class="dp-tp">${inl(t.prompt)}</div>
-          ${t.out ? `<div class="dp-outl">${t.sql ? "Expected result" : "It should print"}</div><pre class="dp-out"><code>${esc(t.out)}</code></pre>` : ""}
+          ${t.out ? `<div class="dp-outl">${t.sql ? "Expected result" : t.lang && !t.runSolution ? "Expected result" : "It should print"}</div><pre class="dp-out"><code>${esc(t.out)}</code></pre>` : ""}
           <textarea class="ed dp-ed" data-ed="${k}" spellcheck="false" autocapitalize="off" aria-label="Code editor for task ${k + 1}">${esc(draft)}</textarea>
           <div class="acts">${t.sql ? `<button data-trun="${k}">▶ Run</button>` : ""}<button class="primary" data-tcheck="${k}">✓ Check</button><button data-thint="${k}">💡 Hint</button><button data-treset="${k}">Reset</button></div>
           <div class="dp-tres" aria-live="polite"></div><div class="dp-trun"></div><div class="dp-hints"></div></div>`;
