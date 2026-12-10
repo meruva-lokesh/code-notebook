@@ -5,7 +5,7 @@
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const inl = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
   const para = t => String(t || "").split(/\n\n+/).map(p => `<p>${inl(p).replace(/\n/g, "<br>")}</p>`).join("");
-  const norm = s => String(s || "").replace(/--[^\n]*/g, " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\s+/g, " ").trim();
+  const norm = (s, c) => String(s || "").replace(c ? /(^|[^:"])\/\/[^\n]*/g : /--[^\n]*/g, c ? "$1 " : " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\s+/g, " ").trim();
   const LEVEL = ["Easy", "Medium", "Harder", "Challenge"];
 
   const RUN = {
@@ -15,6 +15,25 @@
       "On the first line type `SET SERVEROUTPUT ON` so DBMS_OUTPUT lines are shown.",
       "Paste the code below it, then press **F5 (Run Script)** so the whole block runs, including the `/` line.",
       "Read the result in the **Script Output** panel at the bottom.",
+    ],
+    java: [
+      "In VS Code, install the **Extension Pack for Java** (Microsoft) from the Extensions panel. It needs a JDK 17 or 21: if none is installed, press **Ctrl+Shift+P → Java: Install New JDK** (ask IT if installs are blocked).",
+      "Create a folder, then a file whose name matches the public class, e.g. **Main.java**.",
+      "Paste the code and click **Run** (the small link above `public static void main`), or press **F5**.",
+      "The output appears in the **Terminal** panel at the bottom.",
+    ],
+    spring: [
+      "Create the project at **start.spring.io** (Maven, Java 17, Spring Boot 3.x, add the dependencies named in the lesson), download and unzip it, then open the folder in VS Code with the **Extension Pack for Java** and **Spring Boot Extension Pack** installed.",
+      "Put the class in `src/main/java/com/example/demo/` (same package as `DemoApplication`).",
+      "Run the app from the **Spring Boot Dashboard** (or the Run link above `main` in DemoApplication). It starts on http://localhost:8080.",
+      "Test endpoints with the **REST Client** or **Thunder Client** extension, or open GET URLs in the browser. Tests run with the **Testing** panel (flask icon).",
+      "Your LTM project may use Spring Boot 2.7 + Java 8: then use `javax.*` instead of `jakarta.*` imports.",
+    ],
+    angular: [
+      "You need Node.js and the Angular CLI (`npm install -g @angular/cli`). Create an app with `ng new school-app` (standalone components) and open it in VS Code with the **Angular Language Service** extension.",
+      "Create pieces with `ng generate component student-card` (or `ng g c`), `ng g service student`.",
+      "Run `ng serve` in the VS Code terminal and open http://localhost:4200. The page reloads when you save.",
+      "Run tests with `ng test`. If Node can't be installed on the company laptop, practise on **stackblitz.com** (Angular template) in the browser.",
     ],
     sql: [
       "Open VS Code → **SQL Developer** → connect to **FreeSQL** and open a worksheet.",
@@ -69,7 +88,7 @@
       <div class="dp-right"><span class="badge ok">✓ Right</span><pre class="dp-code"><code>${esc(fix)}</code></pre></div><div class="dp-why">${inl(why)}</div></div>`).join(""));
 
   function runHtml(d, t) {
-    const steps = (d.runSteps || RUN[d.runKind || (t === "plsql" ? "plsql" : "sql")] || []).concat(d.runExtra || []);
+    const steps = (d.runSteps || RUN[d.runKind || t] || RUN.sql).concat(d.runExtra || []);
     if (!steps.length) return "";
     const setup = (d.setup || []).map(([t, code]) => `<details class="dp-more"><summary>📋 ${esc(t)} (copy and run once)</summary><pre class="dp-code"><code>${esc(code)}</code></pre><button data-copy="${esc(code)}">Copy code</button></details>`).join("");
     return section("run", "💻", "Run it in your real setup", `<ol class="dp-run">${steps.map(s => `<li>${inl(s)}</li>`).join("")}</ol>${setup}`);
@@ -114,7 +133,7 @@
   }
 
   function check(t, code) {
-    const n = norm(code);
+    const n = norm(code, t.lang === "c");
     const res = (t.checks || []).map(([re, msg]) => ({ ok: new RegExp(re, "i").test(n), msg }));
     for (const [re, msg] of t.never || []) res.push({ ok: !new RegExp(re, "i").test(n), msg });
     return res;
