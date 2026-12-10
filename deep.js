@@ -7,6 +7,38 @@
   const para = t => String(t || "").split(/\n\n+/).map(p => `<p>${inl(p).replace(/\n/g, "<br>")}</p>`).join("");
   const norm = (s, c) => String(s || "").replace(c ? /(^|[^:"])\/\/[^\n]*/g : /--[^\n]*/g, c ? "$1 " : " ").replace(/\/\*[\s\S]*?\*\//g, " ").replace(/\s+/g, " ").trim();
   const LEVEL = ["Easy", "Medium", "Harder", "Challenge"];
+  const LVL = { B: ["Basic", "lv-b"], I: ["Intermediate", "lv-i"], A: ["Advanced", "lv-a"], E: ["Expert", "lv-e"] };
+  // one sentence per line: shorter, easier to scan
+  const sentences = t => String(t || "").split(/\n\n+/).map(p => {
+    if (/\n/.test(p)) return `<p>${inl(p).replace(/\n/g, "<br>")}</p>`;
+    const raw = p.split(/(?<=[^.][.!?])\s+(?=[A-Z*`("'])/), parts = [];
+    const odd = x => ((x.match(/\*\*/g) || []).length % 2) || ((x.match(/`/g) || []).length % 2);
+    for (const x of raw) { if (parts.length && odd(parts[parts.length - 1])) parts[parts.length - 1] += " " + x; else parts.push(x); }
+    return parts.length < 2 ? `<p>${inl(p)}</p>` : `<ul class="dp-sent">${parts.map(x => `<li>${inl(x)}</li>`).join("")}</ul>`;
+  }).join("");
+  const shortLine = t => t ? `<p class="dp-short"><b>In short:</b> ${inl(t)}</p>` : "";
+  function autoShort(id, d) {
+    if (d.shorts && d.shorts[id]) return d.shorts[id];
+    const n = k => (d[k] || []).length;
+    switch (id) {
+      case "syntax": { const req = (d.parts || []).filter(p => p[1] === "required").map(p => "`" + p[0] + "`"); return req.length ? `you must always write ${req.join(", ")}; everything else is optional.` : "learn this shape once and reuse it."; }
+      case "build": return `${n("build")} small steps; each one adds a single new idea (yellow lines).`;
+      case "examples": { const dd = new Set((d.examples || []).map(e => e.data)); return `${n("examples")} complete example${n("examples") > 1 ? "s" : ""} on ${[...dd].map(x => x === "bank" ? "bank/payments" : "school").join(" and ")} data; read each line with its note.`; }
+      case "mistakes": return `the ${n("mistakes")} errors beginners hit most, each with the real error and the fix.`;
+      case "run": return "how to try this on your own laptop.";
+      case "guided": return `fill the blanks to finish ${n("guided") > 1 ? "nearly-done programs" : "a nearly-done program"}.`;
+      case "tasks": return `write ${n("tasks")} program${n("tasks") > 1 ? "s" : ""} yourself; hints unlock one at a time.`;
+    }
+    return "";
+  }
+  function glossHtml(d) {
+    if (!d.gloss || !d.gloss.length) return "";
+    return section("gloss", "📘", "New words in this lesson", `<dl class="dp-gl">${d.gloss.map(([w, m]) => `<div><dt>${inl(w)}</dt><dd>${inl(m)}</dd></div>`).join("")}</dl>`);
+  }
+  function flowHtml(d) {
+    if (!d.flow || !d.flow.length) return "";
+    return section("flow", "🗺️", "Picture it", `<ol class="dp-flow" aria-label="Diagram, step by step">${d.flow.map(([a, b], i) => `<li><span class="dp-fn">${i + 1}</span><b>${inl(a)}</b>${b ? `<small>${inl(b)}</small>` : ""}</li>`).join("")}</ol>`);
+  }
 
   const RUN = {
     plsql: [
@@ -42,7 +74,11 @@
     ],
   };
 
-  function section(id, icon, title, inner, extra = "") { return `<section class="dp dp-${id}" ${extra}><h3 class="dp-h"><span aria-hidden="true">${icon}</span> ${title}</h3>${inner}</section>`; }
+  let CUR = null;
+  function section(id, icon, title, inner, extra = "") {
+    const sh = CUR && ["syntax", "build", "examples", "mistakes", "run", "guided", "tasks"].includes(id) ? shortLine(autoShort(id, CUR)) : "";
+    return `<section class="dp dp-${id}" ${extra}><h3 class="dp-h"><span aria-hidden="true">${icon}</span> ${title}</h3>${sh}${inner}</section>`;
+  }
 
   function syntaxHtml(d) {
     if (!d.syntax) return "";
@@ -124,9 +160,10 @@
   }
 
   function html(l, store, t) {
-    const d = l.deep;
+    const d = l.deep; CUR = d;
+    const lv = LVL[d.level];
     return {
-      why: section("why", "❓", "Why do we need this?", para(d.why)),
+      why: section("why", "❓", "Why do we need this?", `${lv ? `<span class="badge ${lv[1]}">Level: ${lv[0]}</span>` : ""}${shortLine(d.short)}${sentences(d.why)}`) + glossHtml(d) + flowHtml(d),
       body: syntaxHtml(d) + buildHtml(d) + examplesHtml(d),
       after: mistakesHtml(d) + runHtml(d, t) + guidedHtml(d) + tasksHtml(d, l, store),
     };
@@ -219,5 +256,5 @@
     });
   }
 
-  root.DEEP = { html, bind, _check: check, _norm: norm };
+  root.DEEP = { html, bind, LVL, _check: check, _norm: norm };
 })(window);

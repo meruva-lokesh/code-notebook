@@ -103,6 +103,7 @@ INSERT INTO card_txns VALUES (5,101,450,'DEBIT','Swiggy','2026-12-04');`;
     d1.close(); d2.close();
     if (u.error) return { ok: false, msg: "Your SQL has an error: " + u.error };
     const ul = u.results[u.results.length - 1], sl = s.results[s.results.length - 1];
+    if (!ul && /^\s*(SELECT|WITH)\b/i.test(userSrc) && sl) return { ok: false, msg: `Not yet: your query returned 0 rows; expected ${sl.values.length}.` };
     if (!ul) return { ok: false, msg: "Your SQL ran, but it didn't SELECT anything to check. End with a SELECT." };
     if (sameResult(ul, sl, check.ordered)) return { ok: true, msg: "Correct! Your result matches the expected rows." };
     if (ul.columns.length !== sl.columns.length) return { ok: false, msg: `Not yet: expected ${sl.columns.length} column(s), you returned ${ul.columns.length}.` };

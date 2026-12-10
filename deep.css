@@ -52,3 +52,39 @@
 .dp-hint.full{background:light-dark(#e3f4e6,#22392b)}
 .dp-more summary{cursor:pointer;font-weight:800;padding:10px 0}
 @media(max-width:560px){.dp-code{white-space:pre-wrap;font-size:13px}.dp{padding:14px 12px}}
+/* clarity layer */
+.dp-short{margin:6px 0 12px;padding:10px 14px;border-left:5px solid var(--accent);background:light-dark(#fff8dc,#2f2d1d);border-radius:0 10px 10px 0;line-height:1.55}
+.dp-why .dp-short{font-size:17px}
+.dp-sent{margin:6px 0 12px;padding-left:22px}
+.dp-sent li{margin:4px 0;line-height:1.6}
+.badge.lv-b{background:light-dark(#e3f4e6,#22392b)}.badge.lv-i{background:light-dark(#e6f0ff,#1f2c3d)}
+.badge.lv-a{background:light-dark(#fff3c4,#3d3a22)}.badge.lv-e{background:light-dark(#ffe0ea,#40222c)}
+.dp-gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:4px 0 0}
+.dp-gl div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.dp-gl dt{font-weight:800;margin-bottom:2px}.dp-gl dd{margin:0;line-height:1.5}
+.dp-flow{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:12px 30px;align-items:stretch;counter-reset:f}
+.dp-flow li{position:relative;flex:1 1 150px;max-width:240px;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:10px 12px 10px;box-shadow:3px 3px 0 var(--line)}
+.dp-flow li:not(:last-child)::after{content:"→";position:absolute;right:-24px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;color:var(--soft)}
+.dp-flow b{display:block;line-height:1.35}.dp-flow small{display:block;color:var(--soft);line-height:1.4;margin-top:3px;font-size:14px}
+.dp-fn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#1f2a44;font-weight:900;font-size:13px;margin-bottom:4px}
+@media(max-width:560px){.dp-flow{flex-direction:column;gap:22px}.dp-flow li{max-width:none;flex:none}.dp-flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-24px;transform:translateX(-50%)}}
+/* level tags in sidebar/home */
+.lvt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:6px;border:1.5px solid var(--ink);font-size:11px;font-weight:900;vertical-align:1px;color:#1f2a44}
+.lvt.lv-b{background:#d9f0de}.lvt.lv-i{background:#dbe8ff}.lvt.lv-a{background:#ffefb0}.lvt.lv-e{background:#ffd6e3}
+/* proof pages */
+.proof h1{font-family:Kalam,cursive}
+.proof .dp{margin:16px 0}
+.ticket{font-size:18px;line-height:1.6;background:var(--card);border:2px dashed var(--ink);border-radius:12px;padding:12px 14px;margin:0}
+.clues{margin:12px 0 0;padding-left:22px}.clues li{margin:6px 0;background:light-dark(#fff3c4,#3d3a22);border-radius:10px;padding:8px 10px}
+.fl{display:block;font-weight:800;margin:12px 0 4px}
+.wr{width:100%;min-height:84px;box-sizing:border-box;font:inherit;line-height:1.5;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);resize:vertical}
+.wr:focus{border-color:var(--ink);outline:none}
+.inp{font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;box-sizing:border-box}
+.proof .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ms{padding-left:22px}.ms li{margin:8px 0;line-height:1.5}.ms input{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+.rep{border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.rep dl{margin:8px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:4px 14px}.rep dt{font-weight:800}.rep dd{margin:0}
+.notes{white-space:pre-wrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
+@media(max-width:560px){.rep dl{grid-template-columns:1fr}.rep dt{margin-top:6px}}
+@media print{.top,.side,.noprint,.nav,#tabs{display:none!important}.page{box-shadow:none!important;border:none!important}body{background:#fff;color:#000}.dp{break-inside:avoid}}
+.proof .grid th,.proof .grid td{white-space:nowrap}.proof .grid{overflow-x:auto}
