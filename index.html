@@ -481,7 +481,7 @@ function bindLesson(t, l) {
     }
   }
   CUR = { t, l, doCheck, markDone };
-  if (l.deep) DEEP.bind($("article.page"), l, store, save);
+  if (l.deep) DEEP.bind($("article.page"), l, store, save, sqlReady);
   const ctx = { sql: sqlReady, store, save };
   TOON.mount($("#toon"), l.scene);
   LABS.mountViz($("#viz"), l.viz && l.viz.type === "flow" && l.scene ? { ...l, viz: null } : l, ctx);

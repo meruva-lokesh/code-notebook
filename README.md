@@ -4,7 +4,7 @@ A browser-based study notebook for **SQL, PL/SQL, Java, Spring Boot and Angular*
 
 Each lesson has:
 - a cartoon story with everyday characters acting out the concept (watch, comic, or tap-to-ask modes),
-- for PL/SQL: why it exists, the syntax explained part by part, step-by-step build-up, worked examples explained line by line, common mistakes, run-it-in-FreeSQL steps, guided practice and tasks with hints,
+- for SQL and PL/SQL: why it exists, the syntax explained part by part, step-by-step build-up, worked examples explained line by line, common mistakes, run-it-in-FreeSQL steps, guided practice and tasks with hints,
 - interactive labs (Join Lab, Query Machine, Cursor Lab, HashMap Lab, Stream Conveyor, Memory Lab, Binding Lab),
 - memory games, a quiz, official-documentation links and an interview question.
 

@@ -57,7 +57,7 @@
     return `<div class="dp-ex"><div class="dp-exh"><b>Example ${k + 1}: ${esc(ex.title)}</b><span class="badge ${ex.data === "bank" ? "bank" : "school"}">${ex.data === "bank" ? "🏦 Bank / payments" : "🏫 School"}</span></div>
       ${ex.intro ? `<div class="dp-say">${para(ex.intro)}</div>` : ""}
       <div class="dp-lines" aria-label="Code with line-by-line notes">${rows}</div>
-      <div class="dp-exacts"><button data-copy="${esc(src)}">Copy code</button></div>
+      <div class="dp-exacts"><button data-copy="${esc(src)}">Copy code</button>${ex.run ? `<button class="primary" data-exrun="${esc(ex.run === true ? src : ex.run)}">▶ Run it here</button>` : ""}</div><div class="dp-exres"></div>
       ${ex.out != null ? `<div class="dp-outl">Output</div><pre class="dp-out"><code>${esc(ex.out)}</code></pre>` : ""}
       ${ex.after ? `<div class="dp-say">${para(ex.after)}</div>` : ""}</div>`;
   }
@@ -97,10 +97,10 @@
         const solved = (store.solved || {})[key];
         return `<div class="dp-task" data-t="${k}"><div class="dp-th"><b>Task ${k + 1}</b><span class="badge lvl${k}">${LEVEL[Math.min(k, 3)]}</span>${solved ? `<span class="badge ok">✓ Solved</span>` : ""}</div>
           <div class="dp-tp">${inl(t.prompt)}</div>
-          ${t.out ? `<div class="dp-outl">It should print</div><pre class="dp-out"><code>${esc(t.out)}</code></pre>` : ""}
+          ${t.out ? `<div class="dp-outl">${t.sql ? "Expected result" : "It should print"}</div><pre class="dp-out"><code>${esc(t.out)}</code></pre>` : ""}
           <textarea class="ed dp-ed" data-ed="${k}" spellcheck="false" autocapitalize="off" aria-label="Code editor for task ${k + 1}">${esc(draft)}</textarea>
-          <div class="acts"><button class="primary" data-tcheck="${k}">✓ Check</button><button data-thint="${k}">💡 Hint</button><button data-treset="${k}">Reset</button></div>
-          <div class="dp-tres" aria-live="polite"></div><div class="dp-hints"></div></div>`;
+          <div class="acts">${t.sql ? `<button data-trun="${k}">▶ Run</button>` : ""}<button class="primary" data-tcheck="${k}">✓ Check</button><button data-thint="${k}">💡 Hint</button><button data-treset="${k}">Reset</button></div>
+          <div class="dp-tres" aria-live="polite"></div><div class="dp-trun"></div><div class="dp-hints"></div></div>`;
       }).join(""));
   }
 
@@ -120,7 +120,21 @@
     return res;
   }
 
-  function bind(el, l, store, save) {
+  function grid(r) {
+    if (!r) return "";
+    return `<div class="grid"><table><thead><tr>${r.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${r.values.map(row => `<tr>${row.map(v => v === null ? `<td class="null">(null)</td>` : `<td class="${typeof v === "number" ? "n" : ""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }
+  async function runHere(sqlP, src, target) {
+    target.innerHTML = `<div class="small">Running…</div>`;
+    const S = await sqlP;
+    if (!S) { target.innerHTML = `<div class="tip">The SQL engine couldn't load. Try reloading the page.</div>`; return; }
+    if (PG.isPlsql(src)) { target.innerHTML = `<div class="tip">This needs a real Oracle database: run it in FreeSQL.</div>`; return; }
+    const db = PG.freshDb(S), out = PG.runSql(db, src); db.close();
+    target.innerHTML = out.error ? `<span class="stamp bad">Error</span><div>${esc(out.error)}</div>`
+      : !out.results.length ? `<div class="stamp ok">Done</div><div class="small">${out.changes} row(s) changed (in a practice copy).</div>`
+      : out.results.map(grid).join("") + (out.notes && out.notes.length ? `<div class="small">Browser engine note: ${esc(out.notes.join(" · "))}</div>` : "");
+  }
+  function bind(el, l, store, save, sqlP) {
     const d = l.deep; if (!d) return;
     // build steps
     const bst = el.querySelector(".dp-bstage");
@@ -131,7 +145,11 @@
       show(0);
     }
     const hintsShown = {};
-    el.addEventListener("click", e => {
+    el.addEventListener("click", async e => {
+      const xr = e.target.closest("[data-exrun]");
+      if (xr) { runHere(sqlP, xr.dataset.exrun, xr.closest(".dp-ex").querySelector(".dp-exres")); return; }
+      const trn = e.target.closest("[data-trun]");
+      if (trn) { const box = trn.closest(".dp-task"); runHere(sqlP, box.querySelector("textarea").value, box.querySelector(".dp-trun")); return; }
       const cp = e.target.closest("[data-copy]");
       if (cp) { navigator.clipboard && navigator.clipboard.writeText(cp.dataset.copy).then(() => { cp.textContent = "✓ Copied"; setTimeout(() => (cp.textContent = "Copy code"), 1400); }, () => {}); return; }
       const gc = e.target.closest("[data-gcheck]"), gs = e.target.closest("[data-gshow]");
@@ -160,9 +178,14 @@
           th.textContent = n > hs.length ? "💡 All hints shown" : n === hs.length ? "💡 Show full answer" : "💡 Next hint"; th.disabled = n > hs.length;
           return;
         }
-        const r = check(t, ed.value), ok = r.every(x => x.ok);
+        const r = check(t, ed.value);
+        if (t.sql && r.every(x => x.ok)) {
+          const S = await sqlP;
+          if (S) { const c = PG.checkSql(S, ed.value, { sql: t.sql, ordered: !!t.ordered }); r.push({ ok: c.ok, msg: c.ok ? "Your result matches the expected rows." : c.msg }); }
+        }
+        const ok = r.every(x => x.ok);
         box.querySelector(".dp-tres").innerHTML = ok
-          ? `<span class="stamp ok">✓ Correct!</span> Every key part is there.${t.out ? " Now run it in FreeSQL and compare the output with the box above." : ""}`
+          ? `<span class="stamp ok">✓ Correct!</span> ${t.sql ? "Your query has the key parts and gives exactly the expected rows." : "Every key part is there." + (t.out ? " Now run it in FreeSQL and compare the output with the box above." : "")}`
           : `<span class="stamp bad">Not yet: ${r.filter(x => !x.ok).length} thing(s) to fix</span><ul class="dp-checks">${r.map(x => `<li class="${x.ok ? "ok" : "bad"}">${x.ok ? "✅" : "❌"} ${inl(x.msg)}</li>`).join("")}</ul>`;
         if (ok) { store.solved = store.solved || {}; store.solved[key] = 1; save(); const th2 = box.querySelector(".dp-th"); if (!th2.querySelector(".badge.ok")) th2.insertAdjacentHTML("beforeend", `<span class="badge ok">✓ Solved</span>`); }
       }

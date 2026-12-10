@@ -13,7 +13,19 @@ INSERT INTO students VALUES (2,'Asha',6,'Nellore',95,'Y');
 INSERT INTO students VALUES (3,'Kiran',7,'Chennai',72,'N');
 INSERT INTO students VALUES (4,'Meena',7,'Madurai',60,'Y');
 INSERT INTO students VALUES (5,'Arjun',6,'Chennai',45,'N');
-INSERT INTO students VALUES (6,'Divya',NULL,'Nellore',81,'Y');`;
+INSERT INTO students VALUES (6,'Divya',NULL,'Nellore',81,'Y');
+CREATE TABLE accounts (acc_no NUMBER(6) PRIMARY KEY, holder VARCHAR2(30) NOT NULL,
+  balance NUMBER(12,2) DEFAULT 0 CHECK (balance >= 0), status VARCHAR2(10) DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE','BLOCKED')));
+CREATE TABLE card_txns (txn_id NUMBER(8) PRIMARY KEY, acc_no NUMBER(6) REFERENCES accounts(acc_no),
+  amount NUMBER(12,2) NOT NULL, txn_type VARCHAR2(6) CHECK (txn_type IN ('DEBIT','CREDIT')), merchant VARCHAR2(30), txn_date DATE);
+INSERT INTO accounts VALUES (101,'Priya',25000,'ACTIVE');
+INSERT INTO accounts VALUES (102,'Sam',800,'ACTIVE');
+INSERT INTO accounts VALUES (103,'Dev',120000,'BLOCKED');
+INSERT INTO card_txns VALUES (1,101,1200,'DEBIT','Big Bazaar','2026-12-01');
+INSERT INTO card_txns VALUES (2,101,5000,'CREDIT','Salary','2026-12-01');
+INSERT INTO card_txns VALUES (3,102,300,'DEBIT','Cafe','2026-12-02');
+INSERT INTO card_txns VALUES (4,103,9000,'DEBIT','Flipkart','2026-12-03');
+INSERT INTO card_txns VALUES (5,101,450,'DEBIT','Swiggy','2026-12-04');`;
 
   // Translate common Oracle syntax to SQLite. Returns {sql, notes[]}.
   function oracleToSqlite(src) {
@@ -43,7 +55,7 @@ INSERT INTO students VALUES (6,'Divya',NULL,'Nellore',81,'Y');`;
 
   function freshDb(SQL) {
     const db = new SQL.Database();
-    db.exec("PRAGMA foreign_keys = ON;");
+    db.exec("PRAGMA foreign_keys = ON; PRAGMA case_sensitive_like = ON;");
     db.exec(oracleToSqlite(SEED).sql);
     return db;
   }
