@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Notebook Playground</title>
+<meta name="claude:search" content="A learning playground styled like a school notebook, with step-by-step lessons for SQL, PL/SQL, Java, Spring Boot and Angular, interactive animated explainers (a join lab, query machine, cursor lab, HashMap lab, stream conveyor, memory lab, binding lab), fill-the-blanks and code-walk games, and links to the official documentation. Each lesson has a simple story, a picture, code, an editor with Run and Check buttons, a quiz and an interview question, and progress is saved in the browser. A scratchpad runs SQL, Python, JavaScript and HTML/CSS live. Also known as an interactive coding course or code tutor.">
+<link rel="stylesheet" href="toon.css">
+<link rel="stylesheet" href="deep.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, encouraging, like a good class teacher's notebook.
+   IDEA: a school exercise notebook — ruled paper, red margin, sticky notes, a stamped "Correct!".
+   PICTURE: the lesson page itself is a notebook page; the editor is a slate; results are stamped.
+   COLOUR and TYPE: paper cream, navy ink, red margin line, marker yellow accent; Kalam for headings, Nunito body, JetBrains Mono code.
+   LAYOUT: left lesson index (contents page), right notebook page; stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3efe4,#16201b);--paper:light-dark(#fffdf6,#1f2b25);--ink:light-dark(#1f2a44,#e8efe6);--soft:light-dark(#5d6782,#a9b9ad);
+--rule:light-dark(#dfe7f3,#2b3a33);--margin:light-dark(#e57373,#d77a6f);--accent:light-dark(#ffd84a,#e9c23c);--slate:light-dark(#1d2733,#0f1714);
+--ok:light-dark(#2e7d4f,#7fd39a);--bad:light-dark(#c0392b,#ff8a7a);--card:light-dark(#ffffff,#25332c);--line:light-dark(#e3dccb,#33443b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kalam,cursive;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,monospace}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 14px;min-height:44px;font-weight:700}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--ink);color:var(--paper)}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px max(3vw,12px);flex-wrap:wrap}
+.brand{font-family:Kalam,cursive;font-size:24px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.brand svg{flex:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;font-weight:700;border:2px solid transparent;min-height:40px;display:flex;align-items:center;gap:6px}
+.tabs a[aria-current=true]{background:var(--accent);color:#1f2a44;border-color:var(--ink)}
+.tabs a .p{font-size:12px;font-weight:600;opacity:.75}
+</style>
+<header class="top">
+  <a class="brand" href="#home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" rx="3" fill="#fffdf6" stroke="#1f2a44" stroke-width="2"/><line x1="10" y1="3" x2="10" y2="31" stroke="#e57373" stroke-width="2"/><line x1="13" y1="12" x2="25" y2="12" stroke="#9db4d6"/><line x1="13" y1="17" x2="25" y2="17" stroke="#9db4d6"/><line x1="13" y1="22" x2="22" y2="22" stroke="#9db4d6"/></svg>Code Notebook</a>
+  <nav class="tabs" id="tabs" aria-label="Subjects"></nav>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;max-width:1240px;margin:0 auto;padding:20px max(3vw,12px) 60px}
+.side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px}
+.side h3{font-size:20px;margin:6px 4px 8px}
+.side .part{font-size:13px;font-weight:800;color:var(--soft);margin:12px 6px 4px}
+.side a{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+.side a:hover{background:var(--rule)}
+.side a[aria-current=true]{background:var(--accent);color:#1f2a44;font-weight:700}
+.side .tick{flex:none;width:20px;height:20px;border:2px solid var(--soft);border-radius:5px;display:grid;place-items:center;font-size:13px;margin-top:1px}
+.side .tick.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.bar{height:10px;border-radius:99px;background:var(--rule);overflow:hidden;margin:4px 4px 10px}
+.bar i{display:block;height:100%;background:var(--ok);width:0}
+.pick{display:none;width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);margin-bottom:12px;min-height:44px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.side{display:none}.pick{display:block}}
+</style>
+<div class="wrap" id="wrap">
+  <aside class="side" id="side" aria-label="Lessons"></aside>
+  <main id="main"><p style="padding:40px">Loading your notebook…</p></main>
+</div>
+
+<style>
+.page{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,36px) clamp(16px,3vw,40px) clamp(18px,3vw,36px) clamp(30px,4.5vw,64px);position:relative;
+  background-image:linear-gradient(to right,transparent calc(clamp(30px,4.5vw,64px) - 16px),var(--margin) calc(clamp(30px,4.5vw,64px) - 16px),var(--margin) calc(clamp(30px,4.5vw,64px) - 14px),transparent calc(clamp(30px,4.5vw,64px) - 14px))}
+.page h2{font-size:clamp(30px,4vw,44px)}
+.meta{color:var(--soft);font-weight:700;font-size:14px;margin-bottom:10px}
+.note{border-radius:4px 14px 14px 14px;padding:14px 16px;margin:16px 0;box-shadow:0 2px 0 var(--line)}
+.note b.t{display:block;font-family:Kalam,cursive;font-size:20px;margin-bottom:4px}
+.story{background:light-dark(#fff3c4,#3d3a22);transform:rotate(-.4deg)}
+.remember{background:light-dark(#e3f4e6,#22392b)}
+.tryit{background:light-dark(#efeafd,#2e2a44)}
+.iq{background:light-dark(#eef1f5,#273038)}
+.pics .diagram{background:var(--card);border:1.5px dashed var(--line);border-radius:12px;padding:10px;margin:14px 0;text-align:center}
+.pics svg{max-width:100%;height:auto}
+.body table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px;display:block;overflow-x:auto}
+.body th{background:var(--ink);color:var(--paper);text-align:left;padding:7px 10px}
+.body td{border-bottom:1px solid var(--line);padding:7px 10px;vertical-align:top}
+.body code,.note code{background:var(--rule);padding:1px 5px;border-radius:4px;font-size:.88em}
+.body pre code,.xcode pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre{background:var(--slate);color:#e8efe6;padding:14px 16px;border-radius:12px;overflow-x:auto;font-size:14px;line-height:1.5;margin:0}
+.codebox{margin:16px 0}
+.codebar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap}
+.codebar span{font-weight:800;font-size:14px;color:var(--soft)}
+.codebar .btns{display:flex;gap:6px;flex-wrap:wrap}
+.codebar button{min-height:36px;padding:4px 12px;font-size:14px}
+.outl{font-weight:800;font-size:13px;color:var(--soft);margin:10px 0 4px}
+.out{background:light-dark(#f6f8fb,#18221d);color:var(--ink);border:1.5px solid var(--line)}
+.xcode{margin:12px 0}.xl{font-weight:800;font-size:13px;color:var(--soft);margin-bottom:4px}
+details summary{cursor:pointer;font-weight:800;min-height:32px}
+.ans{margin-top:8px}
+</style>
+
+<style>
+.task{margin:26px 0;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--card)}
+.task .hd{background:var(--ink);color:var(--paper);padding:10px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.task .hd b{font-family:Kalam,cursive;font-size:22px}
+.task .hd small{opacity:.85}
+.task .pr{padding:12px 16px;font-weight:600}
+.ed{width:100%;min-height:190px;border:0;border-top:2px solid var(--line);border-bottom:2px solid var(--line);background:var(--slate);color:#e8efe6;padding:14px 16px;font-size:15px;line-height:1.55;resize:vertical;tab-size:4;white-space:pre;overflow:auto}
+.acts{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap}
+.res{padding:0 16px 16px}
+.stamp{display:inline-block;font-family:Kalam,cursive;font-size:22px;padding:4px 14px;border:3px solid currentColor;border-radius:10px;transform:rotate(-3deg);margin:6px 0}
+.stamp.ok{color:var(--ok)}.stamp.bad{color:var(--bad)}
+.grid{overflow-x:auto;margin-top:8px}
+.grid table{border-collapse:collapse;font-size:14px;min-width:200px}
+.grid th{background:var(--rule);padding:6px 10px;text-align:left;font-family:"JetBrains Mono",monospace}
+.grid td{border-bottom:1px solid var(--line);padding:6px 10px;font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.grid td.n{text-align:right;font-variant-numeric:tabular-nums}
+.grid td.null{color:var(--soft);font-style:italic}
+.chk{list-style:none;padding:0;margin:8px 0}.chk li{padding:2px 0}
+.tip{font-size:14px;color:var(--soft);margin-top:6px}
+.quiz{margin:26px 0}
+.opts{display:grid;gap:8px;margin-top:10px}
+.opts button{text-align:left;border-width:2px;font-weight:600;background:var(--card)}
+.opts button.right{border-color:var(--ok);background:light-dark(#e3f4e6,#22392b)}
+.opts button.wrong{border-color:var(--bad);background:light-dark(#fdecec,#43282a)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.done-btn.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+</style>
+
+<style>
+.home h1{font-size:clamp(34px,5vw,52px)}
+.home .lead{font-size:18px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:20px 0}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:6px;box-shadow:4px 4px 0 var(--ink);transition:transform .15s}
+.card:hover{transform:translate(-2px,-2px)}
+.card h3{font-size:26px;margin:0}
+.card .sub{font-size:14px;color:var(--soft)}
+.card.soon{border-style:dashed;box-shadow:none}
+.tag{display:inline-block;font-size:12px;font-weight:800;background:var(--rule);border-radius:99px;padding:2px 10px;width:max-content}
+.scr .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.scr select{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);min-height:44px}
+.scr iframe{width:100%;min-height:320px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.small{font-size:14px;color:var(--soft)}
+</style>
+
+
+<style>
+/* ---- memory trick, docs ---- */
+.body,.note,.lab-msg,.fp-n,.opts button,.lab-hd{overflow-wrap:anywhere}
+.trick{background:light-dark(#ffe8d6,#3e2e22);border-left:6px solid var(--margin)}
+.docs{background:light-dark(#e6f0ff,#1f2c3d)}
+.docs ul{margin:6px 0 8px;padding-left:20px}.docs a{font-weight:800;color:var(--ink)}
+/* ---- lab frame ---- */
+.lab,.games{margin:22px 0;border:2px solid var(--ink);border-radius:16px;padding:14px;background:var(--card);box-shadow:4px 4px 0 var(--ink)}
+.games{box-shadow:none;border-style:dashed}
+.lab-hd{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.lab-hd b{font-family:Kalam,cursive;font-size:24px}.lab-hd span{color:var(--soft);font-size:15px}
+.lab-ctrl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}.lab-ctrl button{min-height:40px;padding:4px 14px}
+.lab-count{font-size:13px;font-weight:800;color:var(--soft);margin-left:4px;font-variant-numeric:tabular-nums}
+.lab-msg{min-height:3.2em;margin-top:10px;padding:10px 12px;border-radius:10px;background:light-dark(#fff8d9,#33301e);font-weight:600}
+.lab-msg code{background:var(--rule);padding:1px 5px;border-radius:4px}
+.lab-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.jl-sql{font-size:13.5px;margin:8px 0;white-space:pre-wrap}
+.lab-t{border-collapse:collapse;font-size:14px;margin-top:4px;min-width:220px}
+.lab-t th{background:var(--rule);padding:5px 10px;text-align:left;font-family:"JetBrains Mono",monospace}
+.lab-t td{border-bottom:1px solid var(--line);padding:5px 10px;font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.lab-t td.n{text-align:right;font-variant-numeric:tabular-nums}.lab-t td.null{color:var(--margin);font-weight:700}
+.lab-t tr.new td{animation:pop .7s ease-out}.lab-t tr.leave td{background:light-dark(#fdecec,#43282a);text-decoration:line-through;transition:opacity .8s;opacity:.45}
+@keyframes pop{0%{background:var(--accent);transform:translateX(-6px)}100%{background:transparent;transform:none}}
+.lab-t tr.g0 td{background:light-dark(#fff3c4,#3d3a22)}.lab-t tr.g1 td{background:light-dark(#dff2ff,#1f3140)}.lab-t tr.g2 td{background:light-dark(#ffe0ea,#40222c)}.lab-t tr.g3 td{background:light-dark(#e3f4e6,#22392b)}.lab-t tr.g4 td{background:light-dark(#efeafd,#2e2a44)}
+.pl-tab,.jl-tab{overflow-x:auto}
+.pl-chips{list-style:none;padding:0;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px}.pl-chips button{min-height:36px;font-size:14px;padding:4px 10px}
+[aria-pressed=true]{background:var(--accent)!important;color:#1f2a44!important}
+.av{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#1f2a44;border:2px solid #1f2a44;font-size:14px}
+/* ---- join lab ---- */
+.jl-modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.jl-modes button{min-height:38px;padding:4px 12px;font-size:14px}
+.jl-top{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center}
+.venn{width:120px;height:auto}.jl-rhyme{font-weight:800}
+.jl-guess{margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.jl-guess input{width:72px;font:inherit;padding:6px 8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);min-height:40px}
+.jl-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(36px,10vw,110px) minmax(0,1fr);margin-top:8px}
+.jl-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.jl-lines path{fill:none;stroke-width:3;stroke-linecap:round}.jl-lines .old{stroke:var(--soft);opacity:.55}.jl-lines .now{stroke:var(--margin);stroke-width:4;stroke-dasharray:600;animation:drawl .9s ease-out}
+@keyframes drawl{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+.jl-col{display:flex;flex-direction:column;gap:8px;justify-content:space-around}.jl-h{font-size:12px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.kid,.door{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:var(--paper);transition:transform .25s cubic-bezier(.3,1.4,.5,1),border-color .2s,opacity .3s;flex-wrap:wrap;position:relative}
+.kid b,.door b{font-size:15px}.door small{display:block;font-size:12px;color:var(--soft)}
+.kid select{font:inherit;font-size:13px;border:1.5px solid var(--soft);border-radius:8px;background:var(--card);color:var(--ink);padding:2px 4px;min-height:32px;max-width:100%}
+.tkt{font-size:12px;font-weight:700;background:var(--rule);border-radius:6px;padding:1px 6px}
+.dn{flex:none;width:34px;height:40px;border:2px solid var(--ink);border-radius:6px 6px 2px 2px;display:grid;place-items:center;font-weight:800;background:light-dark(#c9a37a,#6e5238);color:#fff}
+.kid.on,.door.on{border-color:var(--margin);transform:scale(1.04);box-shadow:0 0 0 3px light-dark(#ffd7d0,#5a2e29)}
+.kid.in,.door.in{border-color:var(--ok)}.kid.out,.door.out{opacity:.35;filter:grayscale(1)}
+.chair{font-size:12px;font-weight:800;color:var(--margin)}
+.jl-res{margin-top:10px}
+@media(max-width:560px){.jl-top{grid-template-columns:1fr}.kid select{width:100%}.kid b,.door b{font-size:14px}}
+/* ---- sets ---- */
+.sets{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;align-items:start}.setsvg{width:100%;height:auto}
+@media(max-width:640px){.sets{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chipn{background:var(--accent);color:#1f2a44;border:2px solid #1f2a44;border-radius:99px;padding:2px 12px;font-weight:800}
+/* ---- flow ---- */
+.fp{position:relative;padding-top:14px}
+.fp-nodes{display:flex;flex-wrap:wrap;gap:14px 12px}
+.fp-n{flex:1 1 130px;max-width:220px;border:2px solid var(--ink);border-radius:12px;padding:10px 10px 8px;background:var(--paper);text-align:center;display:flex;flex-direction:column;gap:2px;transition:background .3s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+.fp-n small{color:var(--soft);font-size:12.5px}.fp-i{font-size:11px;font-weight:800;color:var(--soft)}
+.fp-n.seen{background:light-dark(#f1f6ee,#22302a)}.fp-n.from{background:light-dark(#fff3c4,#3d3a22)}.fp-n.to{background:var(--accent);color:#1f2a44;transform:translateY(-3px)}.fp-n.to small,.fp-n.to .fp-i{color:#1f2a44}
+.fp-ball{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--ink);opacity:0;box-shadow:0 3px 0 var(--ink);z-index:2}
+/* ---- cursor ---- */
+.cl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:14px}
+@media(max-width:560px){.cl{grid-template-columns:1fr}}
+.cl-stack{display:flex;flex-direction:column;gap:6px}
+.cl-card{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 34px;border:2px solid var(--line);border-radius:10px;background:var(--paper);position:relative;transition:all .25s}
+.cl-card .n{margin-left:auto;font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
+.cl-card.used{opacity:.5}.cl-card.on{border-color:var(--margin)}.cl-card.shut{filter:grayscale(1);opacity:.55}.cl-card.end{color:var(--soft);font-style:italic}
+.finger{position:absolute;left:4px;font-size:20px;animation:poke .6s ease-in-out infinite alternate}
+@keyframes poke{to{transform:translateX(4px)}}
+.vbox,.attr{display:flex;justify-content:space-between;gap:8px;border:2px solid var(--line);border-radius:8px;padding:4px 8px;margin-bottom:6px;font-family:"JetBrains Mono",monospace;font-size:14px}
+.vbox b{border-radius:6px;padding:0 6px}
+.attr.t b{color:var(--ok)}.attr.f b{color:var(--bad)}
+.cl-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cl-log{max-height:180px;overflow:auto;font-size:13px}
+/* ---- hashmap ---- */
+.hm-in{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.hm-in label{display:flex;flex-direction:column;font-weight:800;font-size:13px}
+.hm-in input{font:inherit;width:120px;padding:6px 8px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);min-height:40px}
+.hm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+@media(max-width:560px){.hm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hm-b{border:2px solid var(--ink);border-radius:8px;min-height:74px;padding:6px;background:light-dark(#f3ead8,#2b261d);display:flex;flex-direction:column;gap:4px;transition:transform .25s}
+.hm-b.on{background:var(--accent);color:#1f2a44;transform:scale(1.04)}
+.hm-i{font-size:12px;font-weight:800;opacity:.7}.hm-e{background:var(--card);color:var(--ink);border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono",monospace;font-size:13px;border:1.5px solid var(--line)}
+.hm-e.hit{border-color:var(--margin);animation:pop .7s}
+/* ---- stream ---- */
+.sl-ops{display:flex;gap:10px;flex-wrap:wrap}.sl-ops label{display:flex;flex-direction:column;font-weight:800;font-size:13px}
+.sl-ops select{font:inherit;font-size:15px;padding:6px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);min-height:40px}
+.sl-belt{display:flex;flex-direction:column;gap:4px;margin-top:8px;overflow-x:auto}
+.sl-row{display:grid;grid-template-columns:repeat(4,minmax(64px,1fr));gap:6px;padding:4px;border-radius:8px;background:repeating-linear-gradient(90deg,var(--rule) 0 10px,transparent 10px 20px);min-width:300px}
+.sl-row.on{outline:2px solid var(--margin)}.sl-h{background:none;font-size:12px;font-weight:800;color:var(--soft)}
+.sl-row>span{min-height:30px;display:flex;align-items:center}.sl-row .here{animation:pop .6s}
+.pill{border:2px solid var(--ink);border-radius:99px;padding:0 10px;font-weight:800;background:var(--paper);font-family:"JetBrains Mono",monospace;font-size:14px}
+.pill.ok{background:light-dark(#e3f4e6,#22392b);border-color:var(--ok)}.pill.bad{background:light-dark(#fdecec,#43282a);border-color:var(--bad)}.pill.dim{opacity:.35}
+/* ---- memory ---- */
+.ml{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:12px}
+@media(max-width:720px){.ml{grid-template-columns:1fr}}
+.ml-code,.cw{font-size:13.5px;white-space:pre-wrap}
+.ln{display:inline-block;width:100%;border-radius:4px;padding:0 4px;transition:background .25s}.ln.on{background:var(--accent);color:#1f2a44}.ln.past{opacity:.55}
+.ml-desk,.ml-cup{border:2px dashed var(--line);border-radius:12px;padding:8px}
+.obj{border:3px solid;border-radius:10px;padding:6px 8px;margin-bottom:8px;font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--paper);transition:opacity .4s}
+.obj.orphan{opacity:.5;border-style:dashed}.obj.orphan small{color:var(--bad);font-family:Nunito,sans-serif;font-weight:800}
+.obj.swept{border-color:var(--line);color:var(--soft);text-align:center;animation:pop .8s}
+/* ---- binding ---- */
+.bl{display:grid;grid-template-columns:minmax(0,1fr) 90px minmax(0,1fr);gap:10px;align-items:center}
+@media(max-width:720px){.bl{grid-template-columns:1fr}.bl-mid{flex-direction:row!important;justify-content:center}}
+.bl pre{font-size:13px;white-space:pre-wrap}
+.bl-mid{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.bl-a{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;text-align:center;border:2px solid var(--line);border-radius:99px;padding:2px 6px}
+.bl-a.flash{animation:fl 1s ease-out}@keyframes fl{0%{background:var(--accent);color:#1f2a44;transform:scale(1.15)}100%{background:transparent}}
+.bl-card{border:2px solid var(--ink);border-radius:12px;padding:12px;background:var(--paper);display:flex;flex-direction:column;gap:8px}
+.bl-card h4{margin:0;font-size:20px}.bl-card label{display:flex;flex-direction:column;font-weight:800;font-size:13px}
+.bl-in{font:inherit;padding:6px 8px;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink);min-height:40px}
+/* ---- games ---- */
+.gtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.gtabs button{min-height:40px}
+.gtabs [aria-selected=true]{background:var(--ink);color:var(--paper)}
+.fg-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-weight:600;margin-bottom:8px}
+.fg-time{font-variant-numeric:tabular-nums;font-weight:800}
+.fg-code{font-size:14px;white-space:pre-wrap;line-height:2}
+.blank{min-height:0;padding:0 6px;border-radius:6px;border:2px dashed #ffd84a;background:transparent;color:#ffd84a;font:inherit;font-weight:700;line-height:1.5}
+.blank.sel{border-style:solid;background:rgba(255,216,74,.18)}.blank.ok{border:2px solid #7fd39a;color:#7fd39a}.blank.bad{border:2px solid #ff8a7a;color:#ff8a7a}
+.chip{min-height:40px;border-radius:99px;font-family:"JetBrains Mono",monospace;font-size:14px;padding:4px 12px;transition:transform .15s}
+.chip:active{transform:scale(.94)}.chip:disabled{opacity:.25}
+.fg-res,.pk-res{margin-top:8px}
+.cw{max-height:340px;overflow:auto}
+.pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:10px 0}
+.pk-k{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;min-height:44px;background:var(--paper)}
+.pk-k input{width:20px;height:20px;accent-color:var(--ok)}.pk-k small{flex-basis:100%;color:var(--soft);font-size:12.5px}
+.pk-k.ok{border-color:var(--ok);background:light-dark(#e3f4e6,#22392b)}.pk-k.bad{border-color:var(--bad);background:light-dark(#fdecec,#43282a)}.pk-k.miss{border-style:dashed;border-color:var(--bad)}
+</style>
+<script src="engine.js"></script>
+<script src="labs.js"></script>
+<script src="toon.js"></script>
+<script src="deep.js"></script>
+<script src="vendor/sql-asm.js"></script>
+<script>
+{
+const TRACKS = [
+  { id: "sql", name: "SQL", blurb: "Tables, queries, joins, GROUP BY, analytic functions", runs: "Runs live in your browser" },
+  { id: "plsql", name: "PL/SQL", blurb: "Blocks, cursors, exceptions, procedures, packages, triggers, bulk", runs: "Auto-checked code (run in FreeSQL)" },
+  { id: "java", name: "Java", blurb: "Basics, OOP, collections, Java 8 streams, files, threads, JDBC", runs: "Auto-checked code" },
+  { id: "spring", name: "Spring Boot", blurb: "DI, REST, JPA, transactions, Security + JWT, testing", runs: "Auto-checked code" },
+  { id: "angular", name: "Angular", blurb: "TypeScript, components, binding, signals, routing, forms, HTTP + JWT", runs: "Auto-checked code" },
+];
+const SOON = [
+  { name: "Python", blurb: "Basics to OOP, files, data", note: "Run Python now in the Scratchpad" },
+  { name: "JavaScript + HTML/CSS", blurb: "Web basics before Angular", note: "Run JS and HTML now in the Scratchpad" },
+  { name: "C and C++", blurb: "Pointers, memory, OOP in C++" },
+];
+const KEY = "codeNotebook.v1";
+let store = { done: {}, quiz: {}, drafts: {}, last: "" };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) store = Object.assign(store, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+const data = {};
+let SQLlib = null;
+const sqlReady = (typeof initSqlJs === "function" ? initSqlJs() : Promise.reject("no sql")).then(S => (SQLlib = S)).catch(() => null);
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const doneCount = t => (data[t] || []).filter(l => store.done[l.id]).length;
+
+async function load(t) {
+  if (!data[t]) data[t] = await fetch(`lessons/${t}.json`).then(r => r.json());
+  return data[t];
+}
+
+function renderTabs(active) {
+  $("#tabs").innerHTML = [["home", "Home"], ...TRACKS.map(t => [t.id, t.name]), ["scratchpad", "Scratchpad"]]
+    .map(([id, name]) => {
+      const tr = TRACKS.find(x => x.id === id);
+      const p = tr && data[id] ? `<span class="p">${doneCount(id)}/${data[id].length}</span>` : "";
+      return `<a href="#${id === "home" ? "home" : id === "scratchpad" ? "scratchpad" : id + "-" + (data[id] ? data[id][0].n : 1)}" aria-current="${active === id}">${esc(name)} ${p}</a>`;
+    }).join("");
+}
+
+function renderSide(t, current) {
+  const list = data[t];
+  const pct = Math.round((doneCount(t) / list.length) * 100);
+  let html = `<h3>${esc(TRACKS.find(x => x.id === t).name)} lessons</h3><div class="small" style="margin:0 6px">${doneCount(t)} of ${list.length} done</div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  let part = "";
+  for (const l of list) {
+    if (l.part !== part) { part = l.part; html += `<div class="part">${esc(part)}</div>`; }
+    html += `<a href="#${l.id}" aria-current="${l.id === current}"><span class="tick ${store.done[l.id] ? "done" : ""}">${store.done[l.id] ? "✓" : ""}</span><span>${l.n}. ${esc(l.title)}</span></a>`;
+  }
+  $("#side").innerHTML = html;
+  $("#side").style.display = "";
+  const cur = $("#side a[aria-current=true]");
+  if (cur) cur.scrollIntoView({ block: "nearest" });
+}
+
+function homeView() {
+  LABS.cleanup(); TOON.cleanup();
+  $("#side").style.display = "none";
+  $("#wrap").style.gridTemplateColumns = "minmax(0,1fr)";
+  const last = store.last ? `<p><a class="tag" style="font-size:15px;padding:6px 14px;background:var(--accent);color:#1f2a44;text-decoration:none" href="#${esc(store.last)}">Continue where you left off →</a></p>` : "";
+  $("#main").innerHTML = `<section class="page home">
+    <h1>Learn by doing, one notebook page at a time</h1>
+    <p class="lead">Each lesson starts with a cartoon: real people (teachers, kids, shopkeepers, librarians) act out the idea in everyday places. Then a memory trick, a moving picture you can play with, real code, a task you type and check, two memory games, a quick quiz, the official docs and an interview question. SQL runs right here in your browser. Your ticks and code drafts are saved on this browser.</p>
+    ${last}
+    <div class="cards">${TRACKS.map(t => `<a class="card" href="#${t.id}-${t.id === "plsql" ? 28 : t.id === "spring" ? 41 : 1}">
+      <span class="tag">${esc(t.runs)}</span><h3>${esc(t.name)}</h3><span class="sub">${esc(t.blurb)}</span>
+      <div class="bar" style="margin:6px 0 0"><i style="width:${data[t.id] ? Math.round(doneCount(t.id) / data[t.id].length * 100) : 0}%"></i></div>
+      <span class="small">${data[t.id] ? doneCount(t.id) + " of " + data[t.id].length + " lessons done" : ""}</span></a>`).join("")}
+      <a class="card" href="#scratchpad"><span class="tag">Runs live</span><h3>Scratchpad</h3><span class="sub">Free practice: run SQL, Python, JavaScript and HTML/CSS</span></a>
+    </div>
+    <h3 style="font-size:28px">Coming next</h3>
+    <div class="cards">${SOON.map(s => `<div class="card soon"><span class="tag">Lessons coming</span><h3>${esc(s.name)}</h3><span class="sub">${esc(s.blurb)}</span>${s.note ? `<span class="small">${esc(s.note)}</span>` : ""}</div>`).join("")}</div>
+    <p class="small">Tip: SQL in this browser uses a small built-in engine (SQLite). Common Oracle words like NVL, FETCH FIRST, MINUS and FROM dual are translated automatically; for full Oracle and all PL/SQL, practise in FreeSQL from VS Code.</p>
+  </section>`;
+}
+
+function codeBlock(l) {
+  if (!l.code) return "";
+  const canRun = (l.codeLang === "sql") && !PG.isPlsql(l.code);
+  return `<div class="codebox"><div class="codebar"><span>Code (${esc(l.codeLang)})</span><div class="btns">
+    ${canRun ? `<button data-act="runex">▶ Run it</button>` : ""}<button data-act="copy">Copy</button><button data-act="toeditor">Edit in task box</button></div></div>
+    <pre><code id="excode">${esc(l.code)}</code></pre>
+    ${l.output ? `<div class="outl">Expected output</div><pre class="out"><code>${esc(l.output)}</code></pre>` : ""}
+    <div id="exres"></div></div>`;
+}
+
+function old_top(l, t, tk, isSqlTask, draft) {
+  return `    <section class="toon" id="toon" aria-label="Cartoon story" hidden></section>
+    ${l.story ? `<div class="note story"><b class="t">Simple story</b>${l.story}</div>` : ""}
+    ${LABS.trick(l)}
+    <section class="lab" id="viz" aria-label="Interactive explainer" hidden></section>
+    <div class="pics">${l.pictures.join("")}</div>
+    ${codeBlock(l)}
+    <div class="body">${l.body}</div>
+    ${l.remember ? `<div class="note remember"><b class="t">Remember it</b>${l.remember}</div>` : ""}
+    ${l.practice ? `<div class="note tryit"><b class="t">Try it in your head</b>${l.practice.q}<details class="ans"><summary>Show answer</summary>${l.practice.a}</details></div>` : ""}
+    ${tk ? `<section class="task" aria-label="Your task">
+      <div class="hd"><b>Your turn</b><small>${isSqlTask ? "Runs here · checked against the right answer" : "Checked for the key parts · run the real thing in " + (t === "plsql" ? "FreeSQL" : "VS Code")}</small></div>
+      <div class="pr">${esc(tk.prompt)}</div>
+      <textarea class="ed" id="ed" spellcheck="false" aria-label="Code editor">${esc(draft)}</textarea>
+      <div class="acts">${isSqlTask ? `<button data-act="run">▶ Run</button>` : ""}<button class="primary" data-act="check">✓ Check</button><button data-act="reset">Reset</button>${l.practice ? `<button data-act="hint">Hint</button>` : ""}</div>
+      <div class="res" id="res" aria-live="polite"></div></section>` : ""}
+`;
+}
+function deepTop(l, t) {
+  const h = DEEP.html(l, store, t);
+  return `${h.why}
+    <section class="toon" id="toon" aria-label="Cartoon story" hidden></section>
+    ${h.body}
+    <section class="lab" id="viz" aria-label="Try it with your hands" hidden></section>
+    ${h.after}
+    ${l.remember ? `<div class="note remember"><b class="t">Remember it</b>${l.remember}</div>` : ""}
+    ${LABS.trick(l)}
+    <details class="dp-more"><summary>📖 Extra notes from the book</summary>
+      ${l.story ? `<div class="note story"><b class="t">Simple story</b>${l.story}</div>` : ""}
+      <div class="body">${l.body}</div></details>`;
+}
+function lessonView(t, id) {
+  LABS.cleanup(); TOON.cleanup();
+  const list = data[t];
+  const i = Math.max(0, list.findIndex(l => l.id === id));
+  const l = list[i];
+  store.last = l.id; save();
+  $("#wrap").style.gridTemplateColumns = "";
+  renderSide(t, l.id);
+  const prev = list[i - 1], next = list[i + 1];
+  const tk = l.task, qz = l.quiz;
+  const isSqlTask = tk && tk.check && tk.check.sql;
+  const draft = store.drafts[l.id] != null ? store.drafts[l.id] : (tk ? tk.starter : "");
+  const picked = store.quiz[l.id];
+  $("#main").innerHTML = `
+  <select class="pick" id="pick" aria-label="Choose a lesson">${list.map(x => `<option value="${x.id}" ${x.id === l.id ? "selected" : ""}>${store.done[x.id] ? "✓ " : ""}${x.n}. ${esc(x.title)}</option>`).join("")}</select>
+  <article class="page">
+    <div class="meta">${esc(TRACKS.find(x => x.id === t).name)} · ${esc(l.part)} · Lesson ${i + 1} of ${list.length}</div>
+    <h2>${l.n}. ${esc(l.title)}</h2>
+    ${l.deep ? deepTop(l, t) : old_top(l, t, tk, isSqlTask, draft)}
+    <section class="games" id="games" aria-label="Memory games"></section>
+    ${qz ? `<section class="quiz"><h3 style="font-size:26px">Quick quiz</h3><div>${esc(qz.q)}</div>
+      <div class="opts" id="opts">${qz.opts.map((o, k) => `<button data-q="${k}" class="${picked != null ? (k === qz.ans ? "right" : k === picked ? "wrong" : "") : ""}">${String.fromCharCode(65 + k)}. ${esc(o)}</button>`).join("")}</div>
+      <div id="qres" class="tip" aria-live="polite">${picked != null ? (picked === qz.ans ? "✓ Correct. " : "Not quite. ") + esc(qz.why) : ""}</div></section>` : ""}
+    ${LABS.docs(l)}
+    ${l.interview ? `<div class="note iq"><b class="t">Interview question</b>${l.interview.q}<details class="ans"><summary>Show model answer</summary>${l.interview.a}</details></div>` : ""}
+    <div class="nav">
+      ${prev ? `<a href="#${prev.id}"><button>← ${esc(prev.title.slice(0, 28))}</button></a>` : "<span></span>"}
+      <button class="done-btn ${store.done[l.id] ? "on" : ""}" data-act="done">${store.done[l.id] ? "✓ Completed" : "Mark as completed"}</button>
+      ${next ? `<a href="#${next.id}"><button class="primary">${esc(next.title.slice(0, 28))} →</button></a>` : "<span></span>"}
+    </div>
+  </article>`;
+  window.scrollTo(0, 0);
+  bindLesson(t, l);
+}
+
+function gridHtml(r) {
+  if (!r) return "";
+  return `<div class="grid"><table><thead><tr>${r.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${r.values.map(row => `<tr>${row.map(v => v === null ? `<td class="null">(null)</td>` : `<td class="${typeof v === "number" ? "n" : ""}">${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function showRun(target, out) {
+  let h = "";
+  if (out.error) h += `<span class="stamp bad">Error</span><div>${esc(out.error)}</div>`;
+  else if (!out.results.length) h += `<div class="stamp ok">Done</div><div class="small">${out.changes} row(s) changed.</div>`;
+  else h += out.results.map(gridHtml).join("");
+  if (out.notes && out.notes.length) h += `<div class="tip">Oracle → browser: ${esc(out.notes.join(" · "))}</div>`;
+  target.innerHTML = h;
+}
+
+async function runLessonSql(src, target) {
+  target.innerHTML = `<div class="small">Running…</div>`;
+  await sqlReady;
+  if (!SQLlib) { target.innerHTML = `<div class="tip">The SQL engine couldn't load. Try reloading the page.</div>`; return; }
+  if (PG.isPlsql(src)) { target.innerHTML = `<div class="tip">This is PL/SQL or Oracle-only DDL, which needs a real Oracle database. Use ✓ Check here, then run it in FreeSQL.</div>`; return; }
+  const db = PG.freshDb(SQLlib);
+  showRun(target, PG.runSql(db, src));
+  db.close();
+}
+
+function bindLesson(t, l) {
+  const ed = $("#ed"), res = $("#res");
+  if (ed) {
+    ed.addEventListener("input", () => { store.drafts[l.id] = ed.value; save(); });
+    ed.addEventListener("keydown", e => {
+      if (e.key === "Tab") { e.preventDefault(); const s = ed.selectionStart; ed.setRangeText("    ", s, ed.selectionEnd, "end"); ed.dispatchEvent(new Event("input")); }
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); doCheck(); }
+    });
+  }
+  const pick = $("#pick");
+  if (pick) pick.addEventListener("change", () => { location.hash = pick.value; });
+  const markDone = () => { store.done[l.id] = true; save(); renderSide(t, l.id); renderTabs(t); const b = $(".done-btn"); b.classList.add("on"); b.textContent = "✓ Completed"; };
+  async function doCheck() {
+    const tk = l.task;
+    if (tk.check.sql) {
+      res.innerHTML = `<div class="small">Checking…</div>`;
+      await sqlReady;
+      if (!SQLlib) { res.innerHTML = `<div class="tip">The SQL engine couldn't load.</div>`; return; }
+      const r = PG.checkSql(SQLlib, ed.value, tk.check);
+      res.innerHTML = `<span class="stamp ${r.ok ? "ok" : "bad"}">${r.ok ? "Correct!" : "Try again"}</span><div>${esc(r.msg)}</div>`;
+      if (r.ok) markDone();
+    } else {
+      const r = PG.checkMust(ed.value, tk.check.must);
+      res.innerHTML = `<span class="stamp ${r.ok ? "ok" : "bad"}">${r.ok ? "Correct!" : "Almost"}</span><div>${esc(r.msg)}</div>
+        <ul class="chk">${r.each.map((ok, k) => `<li>${ok ? "✅" : "⬜"} Required part ${k + 1}</li>`).join("")}</ul>
+        ${r.ok ? "" : `<div class="tip">Spelling matters for keywords, but spaces and capital letters don't.</div>`}`;
+      if (r.ok) markDone();
+    }
+  }
+  CUR = { t, l, doCheck, markDone };
+  if (l.deep) DEEP.bind($("article.page"), l, store, save);
+  const ctx = { sql: sqlReady, store, save };
+  TOON.mount($("#toon"), l.scene);
+  LABS.mountViz($("#viz"), l.viz && l.viz.type === "flow" && l.scene ? { ...l, viz: null } : l, ctx);
+  LABS.mountGames($("#games"), l, ctx);
+}
+let CUR = null;
+$("#main").addEventListener("click", async e => {
+    const b = e.target.closest("button");
+    if (!b || !CUR || !b.closest("article.page")) return;
+    const { t, l, doCheck, markDone } = CUR;
+    const ed = $("#ed"), res = $("#res");
+    const act = b.dataset.act;
+    if (b.dataset.q != null) {
+      const k = +b.dataset.q, qz = l.quiz;
+      store.quiz[l.id] = k; save();
+      document.querySelectorAll("#opts button").forEach((x, j) => { x.className = j === qz.ans ? "right" : j === k ? "wrong" : ""; });
+      $("#qres").textContent = (k === qz.ans ? "✓ Correct. " : "Not quite. ") + qz.why;
+      return;
+    }
+    if (act === "run") runLessonSql(ed.value, res);
+    if (act === "runex") runLessonSql(l.code, $("#exres"));
+    if (act === "check") doCheck();
+    if (act === "reset") { ed.value = l.task.starter; store.drafts[l.id] = ed.value; save(); res.innerHTML = ""; }
+    if (act === "hint") res.innerHTML = `<div class="note tryit"><b class="t">Hint</b>${l.practice.a}</div>`;
+    if (act === "toeditor" && ed) { ed.value = l.code; ed.dispatchEvent(new Event("input")); ed.scrollIntoView({ block: "center" }); ed.focus(); }
+    if (act === "copy") { try { await navigator.clipboard.writeText(l.code); b.textContent = "Copied!"; } catch (err) { b.textContent = "Select and copy"; } setTimeout(() => (b.textContent = "Copy"), 1500); }
+    if (act === "done") { if (store.done[l.id]) { delete store.done[l.id]; save(); lessonView(t, l.id); renderTabs(t); } else markDone(); }
+});
+
+/* ---------------- Scratchpad ---------------- */
+let scratchDb = null, pyodide = null, pyLoading = null;
+const STARTERS = {
+  sql: "SELECT name, city, marks\nFROM students\nWHERE marks > 70\nORDER BY marks DESC;",
+  python: "marks = [88, 95, 72, 60, 45, 81]\nprint('Average:', sum(marks) / len(marks))\nfor m in marks:\n    print(m, 'Pass' if m >= 50 else 'Fail')",
+  javascript: "const marks = [88, 95, 72, 60, 45, 81];\nconst passed = marks.filter(m => m >= 50);\nconsole.log('Passed:', passed);\nconsole.log('Average:', marks.reduce((a, b) => a + b) / marks.length);",
+  html: "<style>\n  body { font-family: sans-serif; padding: 20px; }\n  .card { border: 2px solid #1f2a44; border-radius: 12px; padding: 16px; max-width: 260px; }\n</style>\n<div class=\"card\">\n  <h2>Ravi</h2>\n  <p>Marks: <b>88</b></p>\n  <button onclick=\"this.textContent='Clicked!'\">Click me</button>\n</div>",
+};
+function scratchView() {
+  LABS.cleanup(); TOON.cleanup();
+  $("#side").style.display = "none";
+  $("#wrap").style.gridTemplateColumns = "minmax(0,1fr)";
+  const lang = store.scratchLang || "sql";
+  $("#main").innerHTML = `<section class="page scr">
+    <h2>Scratchpad</h2>
+    <p class="small">Free practice. SQL uses the same school tables (students, classes) and keeps your changes until you press Reset DB. Python loads once (about 10 MB) the first time you run it.</p>
+    <div class="row"><label for="lang"><b>Language</b></label>
+      <select id="lang">${[["sql", "SQL"], ["python", "Python"], ["javascript", "JavaScript"], ["html", "HTML + CSS"], ["java", "Java"], ["c", "C / C++"]].map(([v, n]) => `<option value="${v}" ${v === lang ? "selected" : ""}>${n}</option>`).join("")}</select>
+      <button class="primary" id="srun">▶ Run</button><button id="sreset">Reset code</button><button id="sdb">Reset DB</button></div>
+    <textarea class="ed" id="sed" spellcheck="false" aria-label="Scratchpad editor" style="min-height:260px;border:2px solid var(--line);border-radius:12px"></textarea>
+    <div class="outl">Result</div><div id="sout" aria-live="polite"></div></section>`;
+  const sel = $("#lang"), sed = $("#sed"), sout = $("#sout");
+  const setLang = v => {
+    store.scratchLang = v; save();
+    sed.value = (store.drafts["scratch-" + v] != null ? store.drafts["scratch-" + v] : STARTERS[v]) || "// Java and C/C++ can't run inside a browser.\n// Write your code here to keep it, and run it in VS Code.";
+    $("#sdb").style.display = v === "sql" ? "" : "none";
+    $("#srun").disabled = v === "java" || v === "c";
+    sout.innerHTML = v === "java" || v === "c" ? `<div class="tip">Java and C/C++ need a real compiler, which a browser page can't run. Use the lessons' ✓ Check, then run the code in VS Code.</div>` : "";
+  };
+  setLang(lang);
+  sel.addEventListener("change", () => setLang(sel.value));
+  sed.addEventListener("input", () => { store.drafts["scratch-" + sel.value] = sed.value; save(); });
+  sed.addEventListener("keydown", e => { if (e.key === "Tab") { e.preventDefault(); sed.setRangeText("    ", sed.selectionStart, sed.selectionEnd, "end"); } if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); $("#srun").click(); } });
+  $("#sreset").addEventListener("click", () => { delete store.drafts["scratch-" + sel.value]; save(); setLang(sel.value); });
+  $("#sdb").addEventListener("click", async () => { await sqlReady; if (scratchDb) scratchDb.close(); scratchDb = SQLlib ? PG.freshDb(SQLlib) : null; sout.innerHTML = `<div class="stamp ok">Fresh tables</div>`; });
+  $("#srun").addEventListener("click", async () => {
+    const v = sel.value, code = sed.value;
+    if (v === "sql") {
+      await sqlReady;
+      if (!SQLlib) { sout.innerHTML = `<div class="tip">SQL engine couldn't load.</div>`; return; }
+      if (PG.isPlsql(code)) { sout.innerHTML = `<div class="tip">PL/SQL needs a real Oracle database. Run it in FreeSQL.</div>`; return; }
+      if (!scratchDb) scratchDb = PG.freshDb(SQLlib);
+      showRun(sout, PG.runSql(scratchDb, code));
+    } else if (v === "javascript") runJs(code, sout);
+    else if (v === "html") { sout.innerHTML = `<iframe sandbox="allow-scripts" title="HTML preview"></iframe>`; sout.querySelector("iframe").srcdoc = code; }
+    else if (v === "python") runPy(code, sout);
+  });
+}
+
+function runJs(code, out) {
+  const src = `const __o=[];const __f=(...a)=>__o.push(a.map(x=>typeof x==='object'?JSON.stringify(x):String(x)).join(' '));
+console={log:__f,error:__f,warn:__f,info:__f};
+onmessage=()=>{try{${"\n"}${code}${"\n"};postMessage({ok:true,o:__o})}catch(e){postMessage({ok:false,o:__o,e:String(e)})}}`;
+  let w;
+  try { w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" }))); }
+  catch (e) { out.innerHTML = `<div class="tip">This browser blocked the JavaScript runner.</div>`; return; }
+  const timer = setTimeout(() => { w.terminate(); out.innerHTML = `<span class="stamp bad">Stopped</span><div>Your code ran for more than 3 seconds (endless loop?).</div>`; }, 3000);
+  w.onmessage = m => { clearTimeout(timer); w.terminate(); const d = m.data; out.innerHTML = `<pre class="out"><code>${esc(d.o.join("\n") || "(no output: use console.log)")}</code></pre>${d.ok ? "" : `<span class="stamp bad">Error</span><div>${esc(d.e)}</div>`}`; };
+  w.onerror = e => { clearTimeout(timer); w.terminate(); out.innerHTML = `<span class="stamp bad">Error</span><div>${esc(e.message)}</div>`; e.preventDefault(); };
+  w.postMessage(1);
+}
+
+async function runPy(code, out) {
+  if (!pyodide) {
+    out.innerHTML = `<div class="small">Loading Python (first time only, about 10 MB)…</div>`;
+    try {
+      pyLoading = pyLoading || new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); })
+        .then(() => loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" }));
+      pyodide = await pyLoading;
+    } catch (e) { pyLoading = null; out.innerHTML = `<div class="tip">Python couldn't load here (the network may block it). Try again later or run it in VS Code.</div>`; return; }
+  }
+  let buf = [];
+  pyodide.setStdout({ batched: s => buf.push(s) });
+  pyodide.setStderr({ batched: s => buf.push(s) });
+  try { await pyodide.runPythonAsync(code); out.innerHTML = `<pre class="out"><code>${esc(buf.join("\n") || "(no output: use print)")}</code></pre>`; }
+  catch (e) { out.innerHTML = `<pre class="out"><code>${esc(buf.join("\n"))}</code></pre><span class="stamp bad">Error</span><pre class="out"><code>${esc(String(e.message || e).split("\n").slice(-4).join("\n"))}</code></pre>`; }
+}
+
+/* ---------------- Router ---------------- */
+async function route() {
+  const h = (location.hash || "#home").slice(1);
+  if (h === "scratchpad") { renderTabs("scratchpad"); scratchView(); return; }
+  const m = h.match(/^(sql|plsql|java|spring|angular)(?:-(\d+))?$/);
+  if (m) {
+    await load(m[1]);
+    renderTabs(m[1]);
+    lessonView(m[1], m[2] ? `${m[1]}-${m[2]}` : data[m[1]][0].id);
+    return;
+  }
+  await Promise.all(TRACKS.map(t => load(t.id).catch(() => null)));
+  renderTabs("home");
+  homeView();
+}
+window.addEventListener("hashchange", route);
+Promise.all(TRACKS.map(t => load(t.id).catch(() => null))).then(route);
+}
+</script>
+</body>
+</html>

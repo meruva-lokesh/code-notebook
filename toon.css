@@ -1,0 +1,58 @@
+/* Cartoon story player */
+.toon{margin:22px 0;border:2px solid var(--ink);border-radius:18px;padding:12px;background:var(--card);box-shadow:4px 4px 0 var(--ink)}
+.tn-hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.tn-hd b{font-family:Kalam,cursive;font-size:26px;line-height:1.1}
+.tn-modes{display:flex;gap:6px}.tn-modes button{min-height:40px;padding:4px 14px}
+.tn-modes [aria-selected=true]{background:var(--ink);color:var(--paper)}
+.tn-stage{position:relative;border-radius:14px;overflow:hidden;border:2px solid var(--ink);background:#f6e7c8}
+.tn-svg,.tn-psvg{display:block;width:100%;height:auto;font-family:Nunito,system-ui,sans-serif;user-select:none}
+.tn-tip{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none}
+.tn-tip:not(:empty){background:rgba(31,42,68,.92);color:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:15px;animation:tnup .25s ease-out}
+@keyframes tnup{from{transform:translateY(8px);opacity:0}}
+.tn-cap{margin-top:10px;font-size:clamp(16px,2.2vw,19px);font-weight:600;line-height:1.5;min-height:3em;padding:10px 14px;border-radius:12px;background:light-dark(#fff8d9,#33301e)}
+.tn-cap b{display:inline-grid;place-items:center;min-width:34px;height:24px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:13px;margin-right:6px;vertical-align:2px}
+.tn-ctrl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}.tn-ctrl>button{min-height:44px;padding:4px 16px}
+.tn-dots{display:flex;gap:4px;flex-wrap:wrap;margin-left:4px}
+.tn-dots .dot{min-height:0;width:22px;height:22px;padding:0;border-radius:50%;border:2px solid var(--ink);background:var(--card)}
+.tn-dots .dot[aria-current=true]{background:var(--accent)}
+.tn-hint{margin-top:6px}
+.tn-comic{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.tn-panel{margin:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper)}
+.tn-panel figcaption{padding:8px 10px;font-weight:600;font-size:15px;line-height:1.45;border-top:2px solid var(--ink)}
+.tn-panel figcaption b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#1f2a44;border:2px solid #1f2a44;font-size:12px;margin-right:4px}
+/* life in the people */
+.tn-svg .actor{cursor:pointer}
+.tn-svg .prop{cursor:pointer}
+.actor .sc>.upper,.actor .sc>.legs{animation:tnbreath 3.2s ease-in-out infinite}
+.actor .sc>.legs{animation:none}
+@keyframes tnbreath{50%{transform:translateY(-1.6px)}}
+.actor .eyes{transform-box:fill-box;transform-origin:center;animation:tnblink 4.6s infinite}
+.actor:nth-child(2n) .eyes{animation-delay:-1.7s}.actor:nth-child(3n) .eyes{animation-delay:-3.1s}
+@keyframes tnblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+.actor.speaking .talkm{transform-box:fill-box;transform-origin:center;animation:tntalk .32s ease-in-out 8 alternate}
+@keyframes tntalk{to{transform:scaleY(.35)}}
+.actor.walking .leg.l,.actor.walking .arm.r{animation:tnswing .52s ease-in-out infinite alternate}
+.actor.walking .leg.r,.actor.walking .arm.l{animation:tnswing .52s ease-in-out infinite alternate-reverse}
+.actor.walking .sc>.upper{animation:tnbob .26s ease-in-out infinite alternate}
+@keyframes tnswing{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+@keyframes tnbob{to{transform:translateY(-4px)}}
+.actor .armp{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.actor.enter{animation:tnin .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes tnin{from{opacity:0}}
+.actor.leave{transition:opacity .4s;opacity:0}
+.actor .bub{animation:tnpop .35s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes tnpop{from{transform:scale(.4);opacity:0}}
+.actor.glow .ring{animation:tnring 1.2s ease-in-out infinite alternate}
+@keyframes tnring{to{opacity:.3}}
+.prop.glow>*:not(.plabel){filter:drop-shadow(0 0 6px #ffd84a) drop-shadow(0 0 2px #ffd84a)}
+.prop.pin{animation:tnin .4s ease-out}
+.prop .blink{animation:tnled 1.1s steps(2) infinite}
+@keyframes tnled{50%{opacity:.25}}
+.prop .steam{animation:tnsteam 1.6s ease-in-out infinite alternate}
+@keyframes tnsteam{to{transform:translateY(-6px);opacity:.4}}
+.bot .ant,.actor .ant{animation:tnled 1.4s steps(2) infinite}
+.actor.hop .hopper{animation:tnhop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tnhop{40%{transform:translateY(-14px)}}
+.prop.hopp .pin-in{animation:tnhop .45s}
+.actor .tag{opacity:.95}
+@media (prefers-reduced-motion:reduce){.toon *{animation:none!important;transition:none!important}}
