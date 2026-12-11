@@ -2,15 +2,17 @@
 
 A browser-based study notebook for **SQL, PL/SQL, Java, Spring Boot and Angular**, from ultra basics to expert level, plus a Debug Lab, a hands-on PL/SQL project and a shareable progress report.
 
-## Lessons (144)
+## Lessons (192)
 
 | Track | Lessons | Levels |
 |---|---|---|
-| SQL | 34 | Basic → Expert (analytic functions, WITH/recursive, MERGE, JSON, execution plans, tuning, debugging wrong results) |
-| PL/SQL | 27 | Basic → Expert (logging package, ORA- errors, performance, advanced collections, REF CURSORs, pipelined functions, unit testing) |
-| Java | 43 | Basic → Expert (debugging, design patterns, performance) |
+| SQL | 47 | Basic → Expert (analytic functions, WITH/recursive, MERGE, JSON, execution plans, tuning, debugging; plus locking/FOR UPDATE, ROLLUP/CUBE/LISTAGG, PIVOT, regular expressions, dates/timestamps/intervals, privileges/roles/synonyms, materialized views/temporary tables/data dictionary, constraint options, multitable INSERT/flashback, partitioning, pseudocolumns, Oracle 23ai/26ai features, MATCH_RECOGNIZE) |
+| PL/SQL | 38 | Basic → Expert (logging package, ORA- errors, performance, advanced collections, REF CURSORs, pipelined functions, unit testing; plus cursor locking/RETURNING, subprograms in depth, AUTHID/ACCESSIBLE BY/injection, package state, INSTEAD OF/system triggers, exception propagation/retry/warnings, SUBTYPE/conditional compilation, records, DBMS_SQL/SQL macros, DBMS_SCHEDULER/UTL_FILE/DBMS_LOB, name resolution/compiler settings/wrapping) |
+| Java | 55 | Basic → Expert (debugging, design patterns, performance; plus enums, records/var/text blocks, sealed types and pattern matching, equals/hashCode, nested classes, BigDecimal for money, more collections, ExecutorService/CompletableFuture, virtual threads, JUnit 5, regex, annotations and reflection) |
 | Spring Boot | 20 | Basic → Expert (logging/Actuator, paging, caching, connection pool) |
-| Angular | 20 | Basic → Expert (debugging with DevTools, performance) |
+| Angular | 32 | Basic → Expert (debugging, performance; plus content projection, @defer, linkedSignal/httpResource/zoneless, signal inputs/model/queries, DI in depth, guards/resolvers/lazy routes, typed reactive forms, interceptor chains, SSR and hydration, i18n and accessibility, animations, CDK drag and drop) |
+
+The extra lessons were chosen by comparing the course with the official documentation tables of contents: Oracle SQL Language Reference and PL/SQL Language Reference (Oracle AI Database 26ai), dev.java, and angular.dev (v22).
 
 Every lesson is tagged Basic, Intermediate, Advanced or Expert and has:
 - an **In short** one-line summary, **new words** explained, and a **Picture it** step diagram,
