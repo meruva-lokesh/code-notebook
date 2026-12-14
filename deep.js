@@ -67,6 +67,14 @@
       "Run `ng serve` in the VS Code terminal and open http://localhost:4200. The page reloads when you save.",
       "Run tests with `ng test`. If Node can't be installed on the company laptop, practise on **stackblitz.com** (Angular template) in the browser.",
     ],
+    way4: [
+      "Install the **mini-Way4 lab** once (lesson 6): files are in the `way4lab/` folder of your GitHub repo **code-notebook** (download the repo as ZIP).",
+      "In VS Code → **SQL Developer**, open your **MW4** connection (localhost:1521, service **FREEPDB1**) on your Oracle 23ai Free.",
+      "Open a worksheet, type `SET SERVEROUTPUT ON` on the first line, paste the code and press **F5** (Run Script).",
+      "Practice changes you don't want to keep: end with `ROLLBACK;`. To start fresh: `06_uninstall.sql` then `90_install_all.sql`.",
+      "Test card numbers only. Never put company or real customer data into the lab.",
+    ],
+    concept: [],
     sql: [
       "Open VS Code → **SQL Developer** → connect to **FreeSQL** and open a worksheet.",
       "Paste the query. Press **Ctrl+Enter** to run the statement under the cursor (or **F5** to run everything).",

@@ -16,6 +16,7 @@
   ];
 
   const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const TNAME = { sql: "SQL", plsql: "PL/SQL", way4: "Way4 lab" };
   const inl = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
   const st = () => { const s = C.store; s.cases = s.cases || {}; s.project = s.project || { m: {}, notes: "" }; s.profile = s.profile || {}; return s; };
   async function cases() { if (!CASES) CASES = await fetch("cases.json").then(r => r.json()); return CASES; }
@@ -38,7 +39,7 @@
       <div class="cards">${list.map(c => {
         const s = caseState(c.id);
         const tag = isSolved(s) ? (s.helped ? "✓ Solved with help" : "✓ Solved independently") : s.checked ? "Fixed: write-up missing" : "Open";
-        return `<a class="card" href="#debug/${c.id}"><span class="tag">${c.track === "sql" ? "SQL · runs here" : "PL/SQL · run in FreeSQL"}</span>
+        return `<a class="card" href="#debug/${c.id}"><span class="tag">${c.track === "sql" ? "SQL · runs here" : c.track === "way4" ? "Way4 lab · your Oracle" : "PL/SQL · run in FreeSQL"}</span>
           <h3>${esc(c.title)}</h3><span class="sub">${esc(c.ticket)}</span>
           <span class="small"><span class="badge lv-${c.level.toLowerCase()}">${LV[c.level]}</span> ${tag}</span></a>`;
       }).join("")}</div>`));
@@ -53,10 +54,10 @@
     const code = s.code != null ? s.code : c.code;
     const i = list.indexOf(c), next = list[i + 1];
     C.main(shell(`Case: ${esc(c.title)}`, `
-      <div class="meta"><a href="#debug">← All cases</a> · ${c.track === "sql" ? "SQL" : "PL/SQL"} · <span class="badge lv-${c.level.toLowerCase()}">${LV[c.level]}</span></div>
+      <div class="meta"><a href="#debug">← All cases</a> · ${TNAME[c.track]} · <span class="badge lv-${c.level.toLowerCase()}">${LV[c.level]}</span></div>
       <div class="dp dp-ticket"><h3 class="dp-h">🎫 The ticket</h3><p class="ticket">${esc(c.ticket)}</p></div>
       <div class="dp"><h3 class="dp-h">🔎 Investigate</h3>
-        <p class="dp-lead">The code below has the bug. ${c.track === "sql" ? "Press ▶ Run to reproduce it here." : "Copy it into a FreeSQL worksheet (VS Code → SQL Developer) to reproduce it."} Change it in the box until it's fixed, then press ✓ Check.</p>
+        <p class="dp-lead">The code below has the bug. ${c.track === "sql" ? "Press ▶ Run to reproduce it here." : c.track === "way4" ? "Reproduce it on your mini-Way4 lab (VS Code → SQL Developer → MW4 connection)." : "Copy it into a FreeSQL worksheet (VS Code → SQL Developer) to reproduce it."} Change it in the box until it's fixed, then press ✓ Check.</p>
         <textarea class="ed dp-ed" id="cased" spellcheck="false" autocapitalize="off" aria-label="Code to fix">${esc(code)}</textarea>
         <div class="acts">${c.track === "sql" ? `<button id="crun">▶ Run</button>` : ""}<button class="primary" id="ccheck">✓ Check my fix</button><button id="cclue">💡 Next clue (${s.clues}/${c.clues.length})</button><button id="creset">Reset code</button><button data-copy="${esc(c.code)}">Copy original</button></div>
         <div id="cres" aria-live="polite"></div><div id="crunout"></div>
@@ -95,7 +96,7 @@
       }
       if (ok) { s.checked = true; s.solvedAt = s.solvedAt || new Date().toISOString().slice(0, 10); C.save(); }
       res.innerHTML = ok
-        ? `<div class="stamp ok">Fixed</div><p>${c.track === "plsql" ? "Your code has the key parts of the fix. Run it in FreeSQL to see it work, then" : "The result now matches the correct rows. Now"} write your incident report below.</p>`
+        ? `<div class="stamp ok">Fixed</div><p>${c.track !== "sql" ? "Your code has the key parts of the fix. Run it " + (c.track === "way4" ? "on your mini-Way4 lab" : "in FreeSQL") + " to see it work, then" : "The result now matches the correct rows. Now"} write your incident report below.</p>`
         : `<div class="stamp bad">Not fixed yet</div><ul class="dp-checks">${r.map(x => `<li class="${x.ok ? "" : "bad"}">${x.ok ? "✓" : "✗"} ${inl(x.msg)}</li>`).join("")}${extra}</ul>`;
     };
     document.getElementById("wsave").onclick = () => {
@@ -150,7 +151,7 @@
     for (const t of d.tracks) md += `| ${t.name} | ${t.done}/${t.total} | ${t.by.B[0]}/${t.by.B[1]} | ${t.by.I[0]}/${t.by.I[1]} | ${t.by.A[0]}/${t.by.A[1]} | ${t.by.E[0]}/${t.by.E[1]} | ${t.tasks} |\n`;
     md += `\n## Debugging case studies (${d.cs.length} of ${d.list.length} solved)\n\n`;
     if (!d.cs.length) md += "_None solved yet._\n";
-    for (const { c, s } of d.cs) md += `### ${c.title} (${c.track === "sql" ? "SQL" : "PL/SQL"}, ${LV[c.level]})\n\n- **Ticket:** ${c.ticket}\n- **Root cause:** ${s.cause.trim()}\n- **Fix:** ${s.fix.trim()}\n- **Verified:** ${s.verify.trim()}\n- **Solved:** ${s.solvedAt || ""}${s.helped ? " (with help: model fix viewed)" : " (independently)"}\n\n`;
+    for (const { c, s } of d.cs) md += `### ${c.title} (${TNAME[c.track]}, ${LV[c.level]})\n\n- **Ticket:** ${c.ticket}\n- **Root cause:** ${s.cause.trim()}\n- **Fix:** ${s.fix.trim()}\n- **Verified:** ${s.verify.trim()}\n- **Solved:** ${s.solvedAt || ""}${s.helped ? " (with help: model fix viewed)" : " (independently)"}\n\n`;
     md += `## Project: Payments PL/SQL package\n\n${d.ms.map(([m, ok]) => `- [${ok ? "x" : " "}] ${m}`).join("\n")}\n`;
     if (d.s.project.notes.trim()) md += `\n### Bugs I hit and fixed\n\n${d.s.project.notes.trim()}\n`;
     return md;

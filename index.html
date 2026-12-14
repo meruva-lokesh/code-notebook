@@ -283,6 +283,7 @@ const TRACKS = [
   { id: "java", name: "Java", blurb: "Basics, OOP, collections, Java 8 streams, files, threads, JDBC", runs: "Auto-checked code" },
   { id: "spring", name: "Spring Boot", blurb: "DI, REST, JPA, transactions, Security + JWT, testing", runs: "Auto-checked code" },
   { id: "angular", name: "Angular", blurb: "TypeScript, components, binding, signals, routing, forms, HTTP + JWT", runs: "Auto-checked code" },
+  { id: "way4", name: "Way4", blurb: "Card payments, issuing, acquiring, Way4 concepts, clearing, EOD, support", runs: "Practice lab on your own Oracle" },
 ];
 const SOON = [
   { name: "Python", blurb: "Basics to OOP, files, data", note: "Run Python now in the Scratchpad" },
@@ -611,7 +612,7 @@ async function route() {
     window.scrollTo(0, 0);
     return;
   }
-  const m = h.match(/^(sql|plsql|java|spring|angular)(?:-(\d+))?$/);
+  const m = h.match(/^(sql|plsql|java|spring|angular|way4)(?:-(\d+))?$/);
   if (m) {
     await load(m[1]);
     renderTabs(m[1]);
