@@ -427,13 +427,13 @@ COMMIT;
 -- =====================================================================
 
 -- ---------------------------------------------------------------- logging
-CREATE OR REPLACE PACKAGE mw4_log AS
+CREATE OR REPLACE PACKAGE mw4_log_pkg AS
   PROCEDURE info (p_unit VARCHAR2, p_msg VARCHAR2);
   PROCEDURE warn (p_unit VARCHAR2, p_msg VARCHAR2);
   PROCEDURE error(p_unit VARCHAR2, p_msg VARCHAR2);
-END mw4_log;
+END mw4_log_pkg;
 /
-CREATE OR REPLACE PACKAGE BODY mw4_log AS
+CREATE OR REPLACE PACKAGE BODY mw4_log_pkg AS
   PROCEDURE write(p_lvl VARCHAR2, p_unit VARCHAR2, p_msg VARCHAR2, p_stack VARCHAR2) IS
     PRAGMA AUTONOMOUS_TRANSACTION;           -- log rows survive a ROLLBACK of the caller
   BEGIN
@@ -447,7 +447,7 @@ CREATE OR REPLACE PACKAGE BODY mw4_log AS
   BEGIN
     write('ERROR', p_unit, p_msg, DBMS_UTILITY.FORMAT_ERROR_STACK || DBMS_UTILITY.FORMAT_ERROR_BACKTRACE);
   END error;
-END mw4_log;
+END mw4_log_pkg;
 /
 
 -- ---------------------------------------------------------------- customer hooks (YOU edit this one)
@@ -695,7 +695,7 @@ CREATE OR REPLACE PACKAGE BODY mw4_post AS
     IF NOT v_ok THEN
       UPDATE mw4_doc SET posting_status = 'REJECTED', reject_reason = v_reason, posting_date = mw4_core.business_date
        WHERE doc_id = p_doc_id;
-      mw4_log.warn('mw4_post.post_doc', 'doc ' || p_doc_id || ' rejected by cust: ' || v_reason);
+      mw4_log_pkg.warn('mw4_post.post_doc', 'doc ' || p_doc_id || ' rejected by cust: ' || v_reason);
       RETURN;
     END IF;
 
@@ -754,7 +754,7 @@ CREATE OR REPLACE PACKAGE BODY mw4_post AS
       EXCEPTION
         WHEN OTHERS THEN
           ROLLBACK TO one_doc;
-          mw4_log.error('mw4_post.post_waiting', 'doc ' || d.doc_id || ' failed: ' || SQLERRM);
+          mw4_log_pkg.error('mw4_post.post_waiting', 'doc ' || d.doc_id || ' failed: ' || SQLERRM);
           UPDATE mw4_doc SET posting_status = 'REJECTED', reject_reason = SUBSTR(SQLERRM, 1, 100) WHERE doc_id = d.doc_id;
       END;
     END LOOP;
@@ -764,14 +764,14 @@ END mw4_post;
 /
 
 -- ---------------------------------------------------------------- issuer authorization
-CREATE OR REPLACE PACKAGE mw4_auth AS
+CREATE OR REPLACE PACKAGE mw4_auth_pkg AS
   PROCEDURE authorize(p_pan VARCHAR2, p_trans_type VARCHAR2, p_amount NUMBER, p_ccy VARCHAR2,
                       p_mcc VARCHAR2, p_merchant VARCHAR2, p_terminal VARCHAR2, p_rrn VARCHAR2,
                       o_resp OUT VARCHAR2, o_auth_id OUT NUMBER);
   PROCEDURE reverse_auth(p_pan VARCHAR2, p_rrn VARCHAR2);
-END mw4_auth;
+END mw4_auth_pkg;
 /
-CREATE OR REPLACE PACKAGE BODY mw4_auth AS
+CREATE OR REPLACE PACKAGE BODY mw4_auth_pkg AS
 
   PROCEDURE log_decline(p_card_id NUMBER, p_pan VARCHAR2, p_rrn VARCHAR2, p_type VARCHAR2, p_amount NUMBER,
                         p_ccy VARCHAR2, p_mcc VARCHAR2, p_merchant VARCHAR2, p_terminal VARCHAR2,
@@ -807,7 +807,7 @@ CREATE OR REPLACE PACKAGE BODY mw4_auth AS
        FETCH FIRST 1 ROW ONLY;
       o_resp := v_prev.resp_code;
       o_auth_id := v_prev.auth_id;
-      mw4_log.info('mw4_auth.authorize', 'duplicate RRN ' || p_rrn || ', returning ' || o_resp);
+      mw4_log_pkg.info('mw4_auth_pkg.authorize', 'duplicate RRN ' || p_rrn || ', returning ' || o_resp);
       RETURN;
     EXCEPTION
       WHEN NO_DATA_FOUND THEN NULL;
@@ -940,7 +940,7 @@ CREATE OR REPLACE PACKAGE BODY mw4_auth AS
     WHEN NO_DATA_FOUND THEN
       RAISE_APPLICATION_ERROR(-20410, 'No active authorization for RRN ' || p_rrn);
   END reverse_auth;
-END mw4_auth;
+END mw4_auth_pkg;
 /
 
 -- ---------------------------------------------------------------- issuer incoming clearing
@@ -985,13 +985,13 @@ CREATE OR REPLACE PACKAGE BODY mw4_clear AS
           o_errors := o_errors + 1;
         WHEN OTHERS THEN
           ROLLBACK TO one_line;
-          mw4_log.error('mw4_clear.load_file', p_file || ' line ' || l.line_no || ': ' || SQLERRM);
+          mw4_log_pkg.error('mw4_clear.load_file', p_file || ' line ' || l.line_no || ': ' || SQLERRM);
           UPDATE mw4_clearing_in SET status = 'ERROR', err = SUBSTR(SQLERRM, 1, 200)
            WHERE file_name = l.file_name AND line_no = l.line_no;
           o_errors := o_errors + 1;
       END;
     END LOOP;
-    mw4_log.info('mw4_clear.load_file', p_file || ': matched ' || o_matched || ', no auth ' || o_no_auth || ', errors ' || o_errors);
+    mw4_log_pkg.info('mw4_clear.load_file', p_file || ': matched ' || o_matched || ', no auth ' || o_no_auth || ', errors ' || o_errors);
   END load_file;
 END mw4_clear;
 /
@@ -1133,7 +1133,7 @@ CREATE OR REPLACE PACKAGE BODY mw4_eod AS
   BEGIN
     g_bd := mw4_core.business_date;
     g_commit := p_commit;
-    mw4_log.info('mw4_eod.run', 'EOD start for ' || TO_CHAR(g_bd, 'YYYY-MM-DD'));
+    mw4_log_pkg.info('mw4_eod.run', 'EOD start for ' || TO_CHAR(g_bd, 'YYYY-MM-DD'));
 
     v_step := 'EXPIRE_AUTHS';
     IF NOT step_done(v_step) THEN mark(v_step, 'RUNNING'); v_rows := expire_auths; mark(v_step, 'DONE', v_rows); finish_step; END IF;
@@ -1154,10 +1154,10 @@ CREATE OR REPLACE PACKAGE BODY mw4_eod AS
       UPDATE mw4_bus_date SET business_date = business_date + 1 WHERE id = 1;
       finish_step;
     END IF;
-    mw4_log.info('mw4_eod.run', 'EOD done for ' || TO_CHAR(g_bd, 'YYYY-MM-DD'));
+    mw4_log_pkg.info('mw4_eod.run', 'EOD done for ' || TO_CHAR(g_bd, 'YYYY-MM-DD'));
   EXCEPTION
     WHEN OTHERS THEN
-      mw4_log.error('mw4_eod.run', 'EOD failed in step ' || v_step || ': ' || SQLERRM);
+      mw4_log_pkg.error('mw4_eod.run', 'EOD failed in step ' || v_step || ': ' || SQLERRM);
       IF g_commit THEN
         ROLLBACK;                                  -- undo the half-done step only (earlier steps were committed)
         mark(v_step, 'FAILED', NULL, SUBSTR(SQLERRM, 1, 400));

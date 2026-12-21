@@ -39,7 +39,7 @@ DECLARE
 
   PROCEDURE auth(p_pan VARCHAR2, p_type VARCHAR2, p_amt NUMBER, p_ccy VARCHAR2, p_rrn VARCHAR2) IS
   BEGIN
-    mw4_auth.authorize(p_pan, p_type, p_amt, p_ccy, '5411', 'Test shop', 'T0000001', p_rrn, v_resp, v_auth);
+    mw4_auth_pkg.authorize(p_pan, p_type, p_amt, p_ccy, '5411', 'Test shop', 'T0000001', p_rrn, v_resp, v_auth);
   END auth;
 BEGIN
   SAVEPOINT selftest;
@@ -84,7 +84,7 @@ BEGIN
   eq('foreign currency approve', v_resp, '00');
   SELECT TO_CHAR(billing_amt, 'FM9999990.00') INTO v_txt FROM mw4_auth WHERE auth_id = v_auth;
   eq('EUR 100 -> DKK 746 + 1.5% markup', v_txt, '757.19');
-  mw4_auth.reverse_auth('5111110000000010', '000000000110');
+  mw4_auth_pkg.reverse_auth('5111110000000010', '000000000110');
   eq('reversal releases hold', avail('DK-ACC-1002'), '21800.00');
 
   DBMS_OUTPUT.PUT_LINE('--- statuses');

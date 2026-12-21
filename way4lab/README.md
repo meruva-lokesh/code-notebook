@@ -32,7 +32,7 @@ project you will learn the real objects from the team's documentation.
 | `mw4_clearing_in`, `mw4_term_batch` | incoming scheme clearing file (issuer) and terminal batches (acquirer) |
 | `mw4_settlement`, `mw4_dispute` | merchant settlement and chargebacks |
 | `mw4_eod_run`, `mw4_event`, `mw4_log` | end-of-day step log, contract events, application log |
-| `mw4_core`, `mw4_auth`, `mw4_post`, `mw4_clear`, `mw4_acq`, `mw4_eod` | the "vendor" packages |
+| `mw4_core`, `mw4_auth_pkg`, `mw4_log_pkg`, `mw4_post`, `mw4_clear`, `mw4_acq`, `mw4_eod` | the "vendor" packages |
 | `mw4_cust` | **your** customisation hooks |
 
 `samples/` holds a text clearing file and an EOD log for the Unix lessons.
